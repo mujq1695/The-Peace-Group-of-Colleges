@@ -11,13 +11,13 @@ import {
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GoldDivider from "@/components/ui/GoldDivider";
+import UniformGuide from "@/components/sections/UniformGuide";
 import {
   coCurricularActivities,
   attendancePolicy,
   resultsPolicy,
   ptmPolicy,
   conductPolicy,
-  uniformDetails,
   withdrawalSteps,
 } from "@/data/studentAffairs";
 
@@ -265,26 +265,9 @@ export default function StudentAffairsPage() {
             <h2 className="font-heading text-2xl font-bold text-navy md:text-3xl">Uniform</h2>
           </div>
           <GoldDivider align="left" />
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {uniformDetails.map((set) => (
-              <div key={`${set.level}-${set.season}`} className="rounded-lg border border-border bg-white p-6">
-                <span className="text-xs font-semibold uppercase tracking-[0.15em] text-accent">
-                  {set.level} — {set.season}
-                </span>
-                <ul className="mt-3 flex flex-col gap-2">
-                  {set.items.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-sm text-text-secondary">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rotate-45 bg-accent" aria-hidden="true" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          <UniformGuide />
           <p className="text-sm text-text-secondary">
-            Shown above: Montessori and Classes 1st–10th (boys). Girls&apos; uniform and Intermediate
-            (11th–12th) specifics vary by campus — your campus office will confirm exact
+            Please check with your campus office before buying. They will confirm the exact
             requirements and approved suppliers at admission.
           </p>
         </Container>

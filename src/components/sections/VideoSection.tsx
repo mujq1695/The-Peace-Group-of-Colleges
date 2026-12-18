@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { PiSparkle, PiPlayFill } from "react-icons/pi";
 import Container from "@/components/ui/Container";
 import GoldDivider from "@/components/ui/GoldDivider";
-import PlaceholderImage from "@/components/ui/PlaceholderImage";
 
-const YOUTUBE_VIDEO_ID = "dQw4w9WgXcQ";
+// The admissions film from the school's own YouTube channel, as shown on the old homepage.
+const YOUTUBE_VIDEO_ID = "uGkmb2lwFsw";
 
 export default function VideoSection() {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -26,7 +27,7 @@ export default function VideoSection() {
           {isLoaded ? (
             <iframe
               className="h-full w-full"
-              src={`https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1`}
+              src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1`}
               title="Experience PEACE"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
@@ -38,7 +39,13 @@ export default function VideoSection() {
               className="group relative h-full w-full"
               aria-label="Play video: Experience PEACE"
             >
-              <PlaceholderImage label="Experience PEACE — Video" className="h-full w-full" />
+              <Image
+                src="/video-poster.jpg"
+                alt=""
+                fill
+                sizes="(min-width: 896px) 896px, 100vw"
+                className="object-cover"
+              />
               <span className="absolute inset-0 flex items-center justify-center">
                 <span className="relative flex h-16 w-16 items-center justify-center">
                   {/* Soft halo that expands and fades in on hover, like YouTube's play button —

@@ -5,7 +5,7 @@ export const faqItems: FaqItem[] = [
     category: "Admissions",
     question: "Which grades are open for admission?",
     answer:
-      "We enroll students from Montessori through F.Sc (Grade 12) for Session 2026-2027, across all nine PEACE campuses.",
+      "We enroll students from Montessori through F.Sc (Grade 12) for Session 2026-2027, across all 11 PEACE campuses.",
   },
   {
     category: "Admissions",

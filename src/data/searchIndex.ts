@@ -5,8 +5,10 @@ import { achievements } from "@/data/achievements";
 
 const PAGE_ENTRIES: SearchEntry[] = [
   { title: "About Us", description: "Our vision, Chairman's and CEO's messages", href: "/about", group: "Pages" },
+  { title: "Leadership", description: "Chairman, CEO, and Chief Executive", href: "/about#leadership", group: "Pages" },
   { title: "Academics", description: "Montessori to F.Sc curriculum and teaching model", href: "/academics", group: "Pages" },
   { title: "Admissions", description: "Process, requirements, and how to apply", href: "/admissions", group: "Pages" },
+  { title: "Apply Online", description: "Admission application form for every campus", href: "/apply", group: "Pages" },
   { title: "Fee Structure", description: "Payment schedule and fee policies", href: "/admissions/fee-structure", group: "Pages" },
   { title: "Student Affairs", description: "Attendance, results, conduct, uniform, withdrawal", href: "/student-affairs", group: "Pages" },
   { title: "Campuses", description: "All 11 PEACE campuses across Khyber Pakhtunkhwa", href: "/campuses", group: "Pages" },
@@ -33,8 +35,8 @@ const NEWS_ENTRIES: SearchEntry[] = news.map((item) => ({
 }));
 
 const ACHIEVEMENT_ENTRIES: SearchEntry[] = achievements.map((item) => ({
-  title: item.title,
-  description: item.note,
+  title: `${item.studentName}: ${item.title}`,
+  description: `${item.board}, ${item.exam}`,
   href: "/achievements",
   group: "Achievements",
 }));

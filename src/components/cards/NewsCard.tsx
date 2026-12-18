@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { PiCalendarBlank } from "react-icons/pi";
 import PlaceholderImage from "@/components/ui/PlaceholderImage";
@@ -15,7 +16,17 @@ export default function NewsCard({ item }: { item: NewsItem }) {
       className="group flex flex-col overflow-hidden rounded-lg border border-border bg-white transition-shadow hover:shadow-sm"
     >
       <div className="relative h-44 w-full">
-        <PlaceholderImage label={item.category} className="h-full w-full" />
+        {item.photo ? (
+          <Image
+            src={item.photo.src}
+            alt={item.photo.alt}
+            fill
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+            className="object-cover"
+          />
+        ) : (
+          <PlaceholderImage label={item.category} className="h-full w-full" />
+        )}
         <div
           className="on-dark absolute left-0 top-0 flex h-12 w-12 items-start justify-start bg-navy"
           style={{ clipPath: "polygon(0 0, 100% 0, 0 100%)" }}

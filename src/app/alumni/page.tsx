@@ -4,6 +4,8 @@ import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GoldDivider from "@/components/ui/GoldDivider";
 import Button from "@/components/ui/Button";
+import AlumniCard from "@/components/cards/AlumniCard";
+import { alumni } from "@/data/alumni";
 
 export const metadata: Metadata = {
   title: "Alumni",
@@ -25,6 +27,20 @@ export default function AlumniPage() {
           />
         </Container>
       </section>
+
+      {alumni.length > 0 && (
+        <section className="bg-background pb-16 md:pb-24">
+          <Container>
+            <h2 className="mb-4 font-heading text-2xl font-bold text-navy md:text-3xl">Our Alumni</h2>
+            <GoldDivider align="left" />
+            <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {alumni.map((alumnus) => (
+                <AlumniCard key={`${alumnus.name}-${alumnus.classOf}`} alumnus={alumnus} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
       <section className="bg-white py-16 md:py-24">
         <Container className="grid grid-cols-1 gap-10 lg:grid-cols-2">

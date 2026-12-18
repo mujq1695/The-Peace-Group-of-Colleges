@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GoldDivider from "@/components/ui/GoldDivider";
-import PlaceholderImage from "@/components/ui/PlaceholderImage";
+import LeaderCard from "@/components/cards/LeaderCard";
+import { leadership } from "@/data/leadership";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -57,13 +59,29 @@ export default function AboutPage() {
               ))}
             </ul>
           </div>
-          <PlaceholderImage label="PEACE Campus Life" className="h-80 w-full rounded-lg" />
+          <div className="relative h-80 w-full overflow-hidden rounded-lg">
+            <Image
+              src="/gallery/school-1.jpg"
+              alt="Haripur Campus students at the start of the 2024 session"
+              fill
+              sizes="(min-width: 1024px) 600px, 100vw"
+              className="object-cover"
+            />
+          </div>
         </Container>
       </section>
 
       <section className="bg-background py-16 md:py-24">
         <Container className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr] lg:items-start">
-          <PlaceholderImage label="Chairman — Mr. Sana Ullah Khan" className="aspect-[4/5] w-full rounded-lg" />
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg">
+            <Image
+              src="/leadership/sana-ullah-khan.jpg"
+              alt="Mr. Sana Ullah Khan, Chairman"
+              fill
+              sizes="(min-width: 1024px) 400px, 100vw"
+              className="object-cover"
+            />
+          </div>
           <div className="flex flex-col gap-4">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
               Chairman&apos;s Message
@@ -107,14 +125,34 @@ export default function AboutPage() {
               University of South Florida.
             </p>
           </div>
-          <PlaceholderImage
-            label="CEO — Mr. Ahmad Tashfeen Khan"
-            className="aspect-[4/5] w-full rounded-lg lg:order-2"
-          />
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg lg:order-2">
+            <Image
+              src="/leadership/ahmad-tashfeen-khan.jpg"
+              alt="Mr. Ahmad Tashfeen Khan, CEO"
+              fill
+              sizes="(min-width: 1024px) 400px, 100vw"
+              className="object-cover"
+            />
+          </div>
         </Container>
       </section>
 
-      <section className="bg-background py-16 md:py-24">
+      <section id="leadership" className="scroll-mt-24 bg-background py-16 md:py-24">
+        <Container className="flex flex-col gap-12">
+          <SectionHeading
+            eyebrow="Our Leadership"
+            title="The PEACE Group Executives"
+            description="The leaders guiding our campuses and the quality of education across the network."
+          />
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {leadership.map((leader) => (
+              <LeaderCard key={leader.name} leader={leader} />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section className="bg-white py-16 md:py-24">
         <Container className="flex flex-col gap-12">
           <SectionHeading
             eyebrow="What Sets Us Apart"
@@ -149,7 +187,7 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      <section className="bg-white py-16 md:py-24">
+      <section className="bg-background py-16 md:py-24">
         <Container className="flex flex-col gap-10">
           <SectionHeading
             eyebrow="In Our Own Words"
@@ -177,7 +215,7 @@ export default function AboutPage() {
             ].map((item) => (
               <span
                 key={item}
-                className="rounded-full border border-accent/50 bg-background px-4 py-1.5 text-sm text-navy"
+                className="rounded-full border border-accent/50 bg-white px-4 py-1.5 text-sm text-navy"
               >
                 {item}
               </span>

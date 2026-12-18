@@ -93,8 +93,8 @@ export default function MobileNav() {
               })}
             </nav>
 
-            <div className="mt-6">
-              <Button href="/admissions" className="w-full">
+            <div className="mt-6" onClick={close}>
+              <Button href="/apply" className="w-full">
                 Apply Now <span aria-hidden="true">→</span>
               </Button>
             </div>

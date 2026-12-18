@@ -75,7 +75,7 @@ See [deep-content-audit.md](deep-content-audit.md) for the full research (intern
 - [x] **Video play button changed to a filled gold circle** (navy triangle icon) instead of a navy circle with a gold ring — deliberately `bg-gold` fixed fill, not `accent`, same reasoning as `Button.tsx`'s primary variant (a solid brand fill shouldn't shift based on what it's placed over).
 
 ## Real icon library + homepage restructure (2026-12-18)
-Reference: user-supplied screenshot of a Sunshine International School site (saved as `public/theme 1.jpg`), the original approved hero mockup (`public/mockup.jpeg`), and a real campus photo (`public/hero_img02.png`).
+Reference: user-supplied screenshot of a Sunshine International School site (saved as `docs/reference/theme 1.jpg`), the original approved hero mockup (`docs/reference/mockup.jpeg`), and a real campus photo (`public/hero_img02.png`).
 
 - [x] **Installed `react-icons`** and replaced every hand-drawn inline-SVG icon site-wide with `react-icons/pi` (Phosphor, generic/semantic icons) or `react-icons/fa6` (Font Awesome 6, brand/social marks only) — this specifically fixed the achievement badges (trophy/laurel/stars) the user flagged as looking "broken," plus ~15 other components (StatsBar, Student Affairs, nav, search, FAQ, gallery, news, WhatsApp, TopBar, Footer, video play button). See the new "Icons" section in `design.md`.
 - [x] **Hero rebuilt**: real photo (`/hero_img02.png`) via `next/image` replacing the `PlaceholderImage` diagonal-stripe texture (same navy gradient-scrim technique as the original approved mockup, not reinvented); added a 5-item icon+label highlights row (Holistic Education / Experienced Faculty / Disciplined Environment / Co-Curricular Focus / Proven Results) and a floating "Enquire Now" lead-capture form (`EnquireForm.tsx`, posts to new `/api/enquiry` route — same stub-now/wire-to-CRM-later pattern as `/api/contact`).
@@ -111,13 +111,26 @@ Reference: user-supplied screenshot of a Sunshine International School site (sav
 - [x] **Removed dead code**: `EnquireForm.tsx` and `/api/enquiry/route.ts` were built but never wired into the Hero (the user had commented out its usage) — confirmed via a repo-wide reference scan that nothing imported either file, then deleted both.
 - [x] **Fixed stale copy that had drifted from the data**: "All 9 PEACE campuses" in `searchIndex.ts` (actual count is 11, already correct everywhere else), and three leftover "main office" references (`searchIndex.ts`, `not-found.tsx`, `contact/page.tsx` metadata) that predated today's "Head Office" rename.
 - [x] **Git repository relocated and rebuilt from scratch**: the local `.git` had been sitting one level up, at the parent `NextJS Project` folder (so it covered this project *and* the unrelated sibling `Ecommerce Clothing Website` folder), and its object store contained stray leftover blobs from an earlier, uncommitted `git add` of this same project — no foreign history, no other branches/tags, nothing ever pushed. Deleted it entirely and ran `git init -b main` directly inside `The Peace School/` so the repo root now matches the GitHub remote's expected layout (previously the paths would have nested one `The Peace School/` folder too deep). Remote `origin` re-added; first real commit pending.
-- Replace `PlaceholderImage` usages with real campus photography (same aspect ratios already in place) — now partially done (Hero, WelcomeIntro use the one real photo supplied; still a placeholder on individual campus pages, Gallery, News).
-- Achievement marks/grade in `src/data/achievements.ts` are placeholder figures, and student names/roll numbers are generic placeholders — replace with confirmed board results and real topper names once available.
-- `VideoSection` embeds a placeholder YouTube ID — swap for the real "Experience PEACE" video.
-- Contact form currently only logs submissions server-side — wire `/api/contact` to an email/CRM provider.
-- Girls' uniform and Intermediate (11th–12th) uniform specifics weren't found on the source page — confirm with the school before launch.
+- [x] **Latest Facebook post in the footer** (`FacebookFeed.tsx`): Facebook's official Page Plugin, lazy-loaded and sized to show the page header plus the newest post, with a "See more on Facebook" link. The plugin has no single-post option; a true one-post embed would need a Graph API token from the page's admin. Contact details moved under the footer's brand column to make room.
+
+- [x] **Leadership section** (`/about#leadership`): Chairman, CEO and Abbottabad Chief Executive with real photos, from `src/data/leadership.ts`. The Chairman/CEO message placeholders now use the same photos.
+- [x] **Alumni profiles on `/alumni`**: three 2024 Abbottabad Board toppers as a starting set, from `src/data/alumni.ts`. Photos are small crops from the results poster with the position badge painted out; replace with originals, and confirm the students are happy to be featured before launch.
+
+## Application form (2026-12-18)
+- [x] **In-app application form** (`/apply`): Student → Campus & class → Education → Parent & contact → Review, with per-step validation, a draft that survives a refresh, and a reference number. Every Apply button now leads here; campus pages preselect their campus. The old external Google Form is closed, so its links were removed.
+- [x] **SMTP built** (2026-12-19) for applications (campus + family confirmation) and the contact form. See [deployment.md](deployment.md).
+- [ ] **Add the mailbox's app password** to `.env.local` and Vercel, then send a real test. Until then production refuses submissions on purpose.
+- [ ] **SMS**: options compared in [deployment.md](deployment.md); waiting for a decision.
+- [ ] Confirm with the school: the session being admitted (site says 2026-2027; their latest Facebook poster says 2027, Play Group to 9th) and which campuses offer boarding.
+- [x] Contact form rebuilt: shared validation, campus list, and no more false error after a successful send.
+
+## Real photos and deployment (2026-12-19)
+- [x] Real campus, gallery, news, About and stats-band photos, the real homepage video, and real 2025 board toppers replaced the placeholders. Source: thepeace.edu.pk.
+- [x] Uniform guide with photos (boys, girls, Montessori to college) from the school's posters, and a full-screen viewer for the gallery and uniforms.
+- [ ] **Nowshera Cantt** shows the GT Road photo for now, as asked (the old site has only a tiny stretched one of Cantt). Replace it when the school sends one.
+- [ ] Deploy to Vercel (steps in [deployment.md](deployment.md)).
+
 - `data/testimonials.ts` has exactly one entry (the real Chairman quote) — add real parent/student testimonials once the school has collected them; the component already supports more than one (not yet built as a carousel, since there's only one entry).
 - Consider (not yet built, flagged in `deep-content-audit.md`): a lightweight "I am a..." audience-segmented entry point on the homepage — this pattern recurred across every single international benchmark site we looked at.
-- `public/logo-badge.png` / `src/app/icon.png` is ~1.5MB (1024×1024 source, used as-is) — fine functionally, but worth compressing/resizing before launch for favicon load performance.
 
 Update checkboxes as work completes. Pick the next unchecked item at the start of a session.

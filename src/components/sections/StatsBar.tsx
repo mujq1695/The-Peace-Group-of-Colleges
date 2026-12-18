@@ -1,6 +1,6 @@
+import Image from "next/image";
 import { PiBuildingsFill, PiCalendarBlankFill, PiTrophyFill, PiUsersThreeFill } from "react-icons/pi";
 import Container from "@/components/ui/Container";
-import PlaceholderImage from "@/components/ui/PlaceholderImage";
 
 const STATS = [
   { icon: PiBuildingsFill, value: "11+", label: "Campuses" },
@@ -12,9 +12,8 @@ const STATS = [
 export default function StatsBar() {
   return (
     <section className="on-dark relative w-full overflow-hidden bg-navy">
-      <PlaceholderImage label="" className="absolute inset-0 h-full w-full" />
-      <span className="sr-only">Background: PEACE campus photography</span>
-      <div className="absolute inset-0 bg-gradient-to-r from-navy from-20% via-navy/75 via-60% to-navy/30" />
+      <Image src="/campuses/haripur.jpg" alt="" fill sizes="100vw" className="object-cover" />
+      <div className="absolute inset-0 bg-navy/80" />
 
       <Container className="relative z-10 grid grid-cols-2 divide-y divide-white/15 md:grid-cols-4 md:divide-y-0 md:divide-x">
         {STATS.map(({ icon: Icon, value, label }) => (

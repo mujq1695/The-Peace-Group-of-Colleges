@@ -8,6 +8,7 @@ const STATIC_ROUTES = [
   "/about",
   "/academics",
   "/admissions",
+  "/apply",
   "/admissions/fee-structure",
   "/student-affairs",
   "/campuses",

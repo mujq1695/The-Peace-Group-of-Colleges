@@ -12,6 +12,7 @@ export const news: NewsItem[] = [
       "The celebrations reflected PEACE's commitment to instilling civic pride and national values alongside academic excellence.",
     ],
     category: "Events",
+    photo: { src: "/gallery/school-2.jpg", alt: "Mansehra students saluting at a 14 August celebration" },
   },
   {
     slug: "the-peace-festival",
@@ -24,6 +25,7 @@ export const news: NewsItem[] = [
       "Sports events include Cricket, Football, Volleyball, Athletics, Basketball, Tug of War, and Badminton, while co-curricular competitions cover bilingual speeches, Quiz, Qirat, and Naat.",
     ],
     category: "Events",
+    photo: { src: "/gallery/sports-2.jpg", alt: "Students gathered in the courtyard at The PEACE Festival 2024" },
   },
   {
     slug: "international-youth-day-2025",
@@ -35,6 +37,7 @@ export const news: NewsItem[] = [
       "PEACE campuses marked International Youth Day by honouring students who excelled in academics, sports, and co-curricular pursuits over the past year.",
     ],
     category: "Achievements",
+    photo: { src: "/gallery/college-4.jpg", alt: "A PEACE student receiving an International Youth Day 2025 certificate" },
   },
 ];
 

@@ -30,7 +30,7 @@ export default function Header() {
 
         <div className="flex shrink-0 items-center gap-2 xl:gap-3">
           <SearchOverlay />
-          <Button href="/admissions" className="hidden whitespace-nowrap sm:inline-flex">
+          <Button href="/apply" className="hidden whitespace-nowrap sm:inline-flex">
             Apply Now
             <span aria-hidden="true">→</span>
           </Button>

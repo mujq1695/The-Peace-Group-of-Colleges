@@ -6,7 +6,7 @@ import GalleryGrid from "@/components/sections/GalleryGrid";
 export const metadata: Metadata = {
   title: "Gallery",
   description:
-    "Photos from sports, co-curricular competitions, school and college events, national contests, and the annual PEACE Fun Gala.",
+    "Photos from sports, co-curricular competitions, school and college events, national and international contests, and PEACE fun fairs.",
 };
 
 export default function GalleryPage() {

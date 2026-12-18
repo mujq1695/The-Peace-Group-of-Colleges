@@ -1,4 +1,4 @@
-import type { CoCurricularActivity, PolicyPoint, ProcessStep, UniformSet } from "@/lib/types";
+import type { CoCurricularActivity, PolicyPoint, ProcessStep } from "@/lib/types";
 
 export const coCurricularActivities: CoCurricularActivity[] = [
   { category: "Sports", name: "Cricket" },
@@ -84,50 +84,6 @@ export const conductPolicy: PolicyPoint[] = [
   {
     title: "A Safe Campus",
     body: "Weapons, narcotics, and similar prohibited items have no place on any PEACE campus, full stop.",
-  },
-];
-
-export const uniformDetails: UniformSet[] = [
-  {
-    level: "Montessori",
-    season: "Summer",
-    items: [
-      "White half-sleeve shirt, checked collar, school badge on pocket",
-      "Checked shorts",
-      "White socks",
-      "Black laced shoes",
-    ],
-  },
-  {
-    level: "Montessori",
-    season: "Winter",
-    items: [
-      "White full-sleeve shirt, checked collar, school badge on pocket",
-      "Navy blue pants with blue school belt",
-      "Black socks, black laced shoes",
-      "Red cap, red sleeveless V-neck pullover",
-      "Red jacket (provided by the campus)",
-    ],
-  },
-  {
-    level: "Classes 1st–10th",
-    season: "Summer",
-    items: [
-      "White half-sleeve shirt with school badge on pocket",
-      "Gray pants with blue school belt",
-      "Black socks, black Oxford laced shoes",
-    ],
-  },
-  {
-    level: "Classes 1st–10th",
-    season: "Winter",
-    items: [
-      "White full-sleeve shirt with school badge on pocket",
-      "Gray pants with blue school belt, school tie, blue cap",
-      "Black socks, black Oxford laced shoes",
-      "Red sleeveless V-neck pullover",
-      "Navy blue blazer with school badge (provided by the campus)",
-    ],
   },
 ];
 

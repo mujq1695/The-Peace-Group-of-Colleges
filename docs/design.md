@@ -11,7 +11,7 @@
 | `gold` | `#FDC520` | The real badge's gold/yellow — richer and more amber than a neon lemon. Raw contrast against our `background` is only ~1.5:1, so **never use `gold` directly for text/borders/hairlines on a light surface** — see `accent` below |
 | `gold-dark` | `#8A6C08` | A darkened variant of the same gold, tuned to clear WCAG AA (4.63:1) against `background` — this is what actually gets used on light surfaces |
 | `accent` | resolves to `gold-dark` or `gold` | **Use this, not `gold`/`gold-dark` directly, in almost every new component.** See "Context-aware accent" below — it picks the right one automatically. |
-| `red` | `#D32D2F` | The real badge's red lettering — used only for the word "PEACE" in the wordmark (Header, Footer). 5.02:1 on white, but only 2.28:1 on `navy` |
+| `red` | `#D32D2F` | The real badge's red lettering — used for the word "PEACE" in the wordmark (Header, Footer) and for form errors (message text and the invalid field's border, on white). 5.02:1 on white, but only 2.28:1 on `navy` |
 | `red-light` | `#FF7A7A` | Legible variant of the same red for navy backgrounds (4.54:1 on `navy`) |
 | `peace-red` | resolves to `red` or `red-light` | Same `.on-dark`-cascade pattern as `accent` — use this for "PEACE" in any new wordmark instance, never `red`/`red-light` directly |
 | `background` | `#F8F7F4` | Page background |
@@ -62,11 +62,16 @@ Every hand-rolled inline-SVG icon in the codebase (achievement badges, nav chevr
 
 ## Component Rules
 - Buttons: Primary = `gold` fill (deliberately not `accent` — see above), navy text, no heavy shadow, sharp-ish corners (`rounded-md`, not pill). Secondary = outline navy/white. Primary CTAs that "go somewhere new" (Apply Now, journey CTAs) carry a trailing `→`; in-page/secondary actions don't.
+- Forms: use `components/forms/fields.tsx` (`TextField`, `SelectField`, `ChoiceField`). Label above the control, `text-secondary/50` border, `red` border + icon message on error, `(optional)` marked in the label instead of asterisks. Multi-step forms use a navy (`on-dark`) progress panel: a step list on desktop, a segmented bar on mobile.
 - Cards: white bg, 1px `border` color border, minimal shadow (`shadow-sm` max), `rounded-lg` (not excessive), `accent` underline under the title — never a gradient or colored card background.
 - No pastel gradients. The only gradient in the system is the navy-to-transparent hero scrim for text contrast — that's a legibility aid, not decoration, and should not be reused elsewhere.
 - No generic 3-icon-grid AI look — every icon-bearing section pairs icons with the gold divider + serif heading motif above, not floating in isolation.
 - Mega-menu: full-width panel under header, 4-column grid with `accent` pin icons (white panel bg), grouped by region, real links (no `href="#"`). Reuse the generic dropdown (`NavItem.panelTitle`/`viewAll`/`panelCols`/`showPin`/`showDescription`) for any new grouped nav item instead of hardcoding another panel — see `Student Life` in `data/nav.ts` for the non-campus pattern (description text instead of pins).
-- Images: real campus-photography style (placeholders follow the same aspect ratios/crops as final photos will — see `PlaceholderImage.tsx`, swap for real photography before launch).
+- Images: real PEACE photography, cropped free of poster frames and captions. `PlaceholderImage.tsx` is only for items with no real photo yet.
+- Image viewer: `components/ui/Lightbox.tsx` for any photo people may want to see whole (gallery, uniforms). Tiles that open it are buttons with a magnifier icon. Never rely on hover alone to reveal content; most visitors are on phones.
+
+## Emails
+All emails use `renderEmail` in `lib/email/template.ts`: white header with the badge and wordmark, navy title band with a gold top line, white body, `navy-dark` footer with head-office contact details. Same tokens and fonts as the site, with Georgia and Arial where an email app blocks web fonts (Gmail does). Add new emails through that template, not with their own layout.
 
 ## Accessibility (benchmarked against top-ranked university sites — see `deep-content-audit.md`)
 - **Skip-to-content link**: first focusable element in `layout.tsx`, jumps to `<main id="main-content">`. Visually hidden until focused (`sr-only focus:not-sr-only`).

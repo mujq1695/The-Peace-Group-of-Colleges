@@ -14,6 +14,7 @@ src/
     academics/page.tsx
     admissions/page.tsx
     admissions/fee-structure/page.tsx
+    apply/page.tsx               Admission application form (5 steps). `?campus=<slug>` preselects a campus
     student-affairs/page.tsx    Single page, anchor-linked sections (attendance, results, PTM, conduct, uniform, withdrawal, co-curricular)
     campuses/page.tsx           Campus listing
     campuses/[slug]/page.tsx    Campus detail (generateStaticParams from data/campuses.ts, instant=false, EducationalOrganization JSON-LD)
@@ -22,36 +23,43 @@ src/
     news/[slug]/page.tsx         News detail (generateStaticParams, instant=false, Article JSON-LD)
     achievements/page.tsx
     faq/page.tsx                 Categorized FAQ accordion (footer-linked, not in primary nav — secondary content)
-    alumni/page.tsx              Honest "share your story" page — no fabricated testimonials or portal; real email/WhatsApp CTAs only
+    alumni/page.tsx              Alumni profiles (data/alumni.ts) + "share your story" email/WhatsApp CTAs; real people only, nothing fabricated
     contact/page.tsx
-    api/contact/route.ts         POST handler for contact form (stub: validate + log/forward)
+    api/contact/route.ts         POST handler for contact form: validates, emails the campus or head office
+    api/applications/route.ts    POST handler for applications: re-validates, issues a reference, calls lib/applications/deliver.ts
     sitemap.ts                   MetadataRoute.Sitemap — static routes + campuses + news, from data/* (no DB query)
     robots.ts                    MetadataRoute.Robots — allow all, disallow /api/, points to sitemap.xml
   components/
-    layout/        Header, TopBar, DesktopNav (mega-menu), MobileNav, Footer, SearchOverlay (client, Ctrl/Cmd+K)
+    layout/        Header, TopBar, DesktopNav (mega-menu), MobileNav, Footer, FacebookFeed (Page Plugin iframe, used in Footer), SearchOverlay (client, Ctrl/Cmd+K)
     ui/             Button (supports `external` for off-site CTAs), SectionHeading, Container, Logo (crest), GoldDivider, PlaceholderImage, WhatsAppButton
     sections/       Hero, StatsBar, VideoSection, WhyChoosePeace, GalleryGrid (client, category filter + mosaic layout), FaqAccordion (client)
-    cards/          CampusCard, AchievementCard, NewsCard
+    cards/          CampusCard, AchievementCard, NewsCard, AlumniCard, LeaderCard
     forms/          ContactForm
+    apply/          ApplicationForm (client; loaded via ApplicationFormLoader), StepFields, StepProgress, fields, ApplicationReview, ApplicationSuccess
     seo/            JsonLd — thin wrapper for the `<script type="application/ld+json">` pattern, reused by layout/campus/news
   data/
     campuses.ts         Campus content (typed array), one entry per campus
     news.ts             News/events content
-    achievements.ts     Toppers/results content (placeholder marks pending real figures)
+    achievements.ts     Toppers/results content (real 2025 results from the school's posters)
+    admissions.ts       Current session, classes, programs, boards and other application-form options
+    alumni.ts           Graduates for /alumni; the section is hidden while empty
+    leadership.ts       Executives shown on /about#leadership
     studentAffairs.ts   Attendance/results/PTM/conduct/withdrawal policy content + co-curricular activities
-    gallery.ts          Gallery items by category (placeholder captions grounded in real PEACE events)
+    uniforms.ts         Uniform guide by level and group: photo + item list per season (photos in public/uniforms/)
+    gallery.ts          Gallery items by category and photos (public/gallery/)
     faq.ts              FAQ content, grouped by category — answers cross-reference other pages' real content rather than inventing new facts
     searchIndex.ts      Combined, typed search index (pages + campuses + news + achievements) consumed by SearchOverlay
     nav.ts              Navigation + mega-menu structure
   lib/
     types.ts        Shared TS types (Campus, NewsItem, Achievement, PolicyPoint, ProcessStep, CoCurricularActivity, GalleryItem, FaqItem, SearchEntry, Nav*)
     site.ts         SITE_URL / SITE_NAME / SOCIAL_PROFILES — single source for sitemap, robots, JSON-LD, metadataBase
+    applications/   types.ts (form values + stored ApplicationRecord), validation.ts (rules shared by browser and API), deliver.ts (where SMTP and the database plug in)
 public/
-  favicon.ico only — no static image assets yet, all imagery is PlaceholderImage pending real photography
+  campuses/, gallery/, alumni/, leadership/ — real photos from the school's website, cropped and compressed (max 1800px wide, JPEG)
 ```
 
 ## Data Contracts (local, typed — no DB)
-- `Campus`: slug, name, region, tagline, description, programs[], contact{phone[],address,email?}, heroImageLabel
+- `Campus`: slug, name, region, tagline, description, programs[], contact{phone[],address,email?}, photos[]{src,alt} (first is the main one; empty shows PlaceholderImage)
 - `NewsItem`: slug, title, date, excerpt, body[] (paragraphs), category
 - `Achievement`: label, title, subtitle, marks, percentage, tagline, icon
 - `PolicyPoint` / `ProcessStep` / `CoCurricularActivity`: see `studentAffairs.ts` — same pattern, typed arrays, no inline content in pages
@@ -59,7 +67,8 @@ public/
 Each is a plain TS object array in `src/data/`. Swapping to a CMS later means replacing the fetch inside these modules — page components stay unchanged (always import from `data/`, never inline arrays in pages).
 
 ## API
-- `POST /api/contact` — validates body, returns `{ ok: true }` or `{ ok: false, errors }`. No persistence layer yet; wire to email/CRM when available.
+- `POST /api/contact` — validates body, emails it, returns `{ ok: true }` or `{ ok: false, errors }`. Nothing is stored.
+- `lib/email/` — `send.ts` (SMTP from environment variables, see [deployment.md](deployment.md)) and `template.ts` (HTML + text layout). All outgoing email goes through `sendEmail`.
 
 ## Routing Rules
 - Clean slugs only (`/campuses/abbottabad`, not file-based ugly paths).

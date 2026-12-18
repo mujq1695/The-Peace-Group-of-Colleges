@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
@@ -75,7 +76,20 @@ export default async function NewsDetailPage({
           </div>
         </div>
 
-        <PlaceholderImage label={item.category} className="aspect-video w-full rounded-lg" />
+        {item.photo ? (
+          <div className="relative aspect-video w-full overflow-hidden rounded-lg">
+            <Image
+              src={item.photo.src}
+              alt={item.photo.alt}
+              fill
+              preload
+              sizes="(min-width: 768px) 768px, 100vw"
+              className="object-cover"
+            />
+          </div>
+        ) : (
+          <PlaceholderImage label={item.category} className="aspect-video w-full rounded-lg" />
+        )}
 
         <div className="flex flex-col gap-4 text-base leading-relaxed text-text-secondary md:text-lg">
           {item.body.map((paragraph, index) => (

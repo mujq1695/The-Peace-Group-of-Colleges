@@ -45,7 +45,7 @@ export default function Hero() {
             on discipline, fairness, and academic excellence.
           </p>
           <div className="flex flex-col gap-4 sm:flex-row">
-            <Button href="/admissions">
+            <Button href="/apply">
               Apply Now <span aria-hidden="true">→</span>
             </Button>
             <Button href="/campuses" variant="outline-light">

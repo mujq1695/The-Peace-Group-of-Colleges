@@ -54,7 +54,7 @@ export default function Home() {
           />
           <div className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-3">
             {featuredAchievements.map((achievement) => (
-              <AchievementCard key={achievement.title} achievement={achievement} />
+              <AchievementCard key={achievement.studentName} achievement={achievement} />
             ))}
           </div>
           <div className="flex justify-center">

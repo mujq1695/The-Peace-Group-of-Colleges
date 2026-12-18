@@ -22,7 +22,9 @@ export const campuses: Campus[] = [
       address: "Mehtab Abbasi Road, Mirpur, Abbottabad, KP",
       email: "fdo.hill@thepeace.edu.pk",
     },
-    heroImageLabel: "Abbottabad Hill Campus",
+    photos: [
+      { src: "/campuses/abbottabad-hill.jpg", alt: "The Hill Campus building and courtyard in Abbottabad" },
+    ],
   },
   {
     slug: "abbottabad-silk",
@@ -37,7 +39,9 @@ export const campuses: Campus[] = [
       address: "Mir Alam Town, Jhangi, Abbottabad, KP",
       email: "fdo.silk@thepeace.edu.pk",
     },
-    heroImageLabel: "Abbottabad Silk Campus",
+    photos: [
+      { src: "/campuses/abbottabad-silk.jpg", alt: "The Silk Campus building and front lawn in Abbottabad" },
+    ],
   },
   {
     slug: "mansehra",
@@ -52,7 +56,10 @@ export const campuses: Campus[] = [
       address: "Sharah-e-Resham, Opp. Govt. Commerce College, Mansehra, KP",
       email: "fdo.mansehra@thepeace.edu.pk",
     },
-    heroImageLabel: "Mansehra Campus",
+    photos: [
+      { src: "/campuses/mansehra.jpg", alt: "The girls' campus building in Mansehra" },
+      { src: "/campuses/mansehra-2.jpg", alt: "The boys' campus building in Mansehra" },
+    ],
   },
   {
     slug: "haripur",
@@ -67,7 +74,9 @@ export const campuses: Campus[] = [
       address: "Opposite Sabzi Mandi, Darwesh, Haripur, KP",
       email: "fdo.haripur@thepeace.edu.pk",
     },
-    heroImageLabel: "Haripur Campus",
+    photos: [
+      { src: "/campuses/haripur.jpg", alt: "The Haripur Campus building seen across its sports ground" },
+    ],
   },
   {
     slug: "mardan",
@@ -82,7 +91,9 @@ export const campuses: Campus[] = [
       address: "Dosehra Chowk, Mill Road, Mardan, KP",
       email: "fdo.mardan@thepeace.edu.pk",
     },
-    heroImageLabel: "Mardan Campus",
+    photos: [
+      { src: "/campuses/mardan.jpg", alt: "The main entrance of the Mardan Campus" },
+    ],
   },
   {
     slug: "nowshera-cantt",
@@ -97,7 +108,8 @@ export const campuses: Campus[] = [
       address: "Khushal Colony, Nowshera Cantt, KP",
       email: "peacecantt@gmail.com",
     },
-    heroImageLabel: "Nowshera Cantt Campus",
+    // The old site has no usable photo of the Cantt building, so this shows the GT Road one for now.
+    photos: [{ src: "/campuses/nowshera-gt.jpg", alt: "A PEACE campus building in Nowshera" }],
   },
   {
     slug: "nowshera-gt",
@@ -112,7 +124,9 @@ export const campuses: Campus[] = [
       address: "GT Road, Hakim Abad, Nowshera Cantt, KP",
       email: "thepeacecollegenr@gmail.com",
     },
-    heroImageLabel: "Nowshera GT Road Campus",
+    photos: [
+      { src: "/campuses/nowshera-gt.jpg", alt: "The GT Road Campus building in Nowshera" },
+    ],
   },
   {
     slug: "nowshera-kalan",
@@ -127,7 +141,9 @@ export const campuses: Campus[] = [
       address: "Mardan Road, Kabul River, Nowshera, KP",
       email: "thepeacenrkalan@gmail.com",
     },
-    heroImageLabel: "Nowshera Kalan Campus",
+    photos: [
+      { src: "/campuses/nowshera-kalan.jpg", alt: "The entrance of the Nowshera Kalan Campus" },
+    ],
   },
   {
     slug: "charsadda",
@@ -142,7 +158,10 @@ export const campuses: Campus[] = [
       address: "Mardan Road, Charsadda, KP",
       email: "thepeacechd@gmail.com",
     },
-    heroImageLabel: "Charsadda Campus",
+    photos: [
+      { src: "/campuses/charsadda.jpg", alt: "The boys' campus building in Charsadda" },
+      { src: "/campuses/charsadda-2.jpg", alt: "The girls' campus building in Charsadda" },
+    ],
   },
   {
     slug: "swabi",
@@ -157,7 +176,9 @@ export const campuses: Campus[] = [
       address: "Ismail Abad, Jehangira Swabi Road, Swabi, KP",
       email: "peaceswabi@gmail.com",
     },
-    heroImageLabel: "Swabi Campus",
+    photos: [
+      { src: "/campuses/swabi.jpg", alt: "The glass-fronted Swabi Campus building" },
+    ],
   },
   {
     slug: "swat",
@@ -172,7 +193,9 @@ export const campuses: Campus[] = [
       address: "Township Road, Kanju, Swat, KP",
       email: "thepeaceswat@gmail.com",
     },
-    heroImageLabel: "Swat Campus",
+    photos: [
+      { src: "/campuses/swat.jpg", alt: "The Swat Campus building and courtyard" },
+    ],
   },
 ];
 

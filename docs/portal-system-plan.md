@@ -1,6 +1,6 @@
 # Staff / Admissions Portal System — Future Phase Plan
 
-Status: **planning only — not started.** This is Phase 2 of the project, scheduled after the current static site is finalized, committed, and pushed. Captured here so nothing discussed gets lost before we get to it. Update this doc as the plan evolves; don't let it go stale in someone's memory instead.
+Status: **in progress.** The public V1 application form (`/apply`) is built (2026-12-18); it sends email (see deployment.md) but has no database behind it yet. See "What the form already provides" below. The rest is planning. This is Phase 2 of the project, scheduled after the current static site is finalized, committed, and pushed. Captured here so nothing discussed gets lost before we get to it. Update this doc as the plan evolves; don't let it go stale in someone's memory instead.
 
 ## Why this is a separate phase, not an extension
 The current site (`docs/architecture.md`) is explicitly static/backend-free — no database, no auth, no persistence. Everything below requires a real backend: a database, authentication, file storage (for document uploads), and transactional email/SMS providers. When we start this, it gets its own architecture doc rather than retrofitting the brochure site's.
@@ -23,6 +23,13 @@ The current site (`docs/architecture.md`) is explicitly static/backend-free — 
 7. On status change:
    - An email is sent to the student's/parent's email.
    - If a free/affordable SMS service is available, an SMS alert also goes to the phone number given in the application.
+
+## What the form already provides (built 2026-12-18)
+- `ApplicationRecord` in `src/lib/applications/types.ts` is the shape to store. It carries `reference`, `session`, `status`, `submittedAt`, `campusSlug` (who may see it, who gets notified) and `duplicateKey` (phone + name + date of birth).
+- `ApplicationStatus` lists the full workflow below, plus Cancelled. The form only creates `submitted`.
+- `src/lib/applications/deliver.ts` emails the campus and the family, and is the single place to add the duplicate check and database save. If the campus email can't be sent, the family is told to call instead, so nothing is lost silently.
+- Still needed with the database: a unique constraint on `reference`, rate limiting, the duplicate check, and the "Track My Application" page.
+- Guardian email is optional on the form because many families don't use one; those families can only get status updates by phone/SMS/WhatsApp.
 
 ## Account & Credential Management (no public self-registration)
 

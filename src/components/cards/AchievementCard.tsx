@@ -8,7 +8,7 @@ export default function AchievementCard({ achievement }: { achievement: Achievem
   const Badge = BADGES[achievement.icon];
 
   return (
-    <div className="relative flex min-h-[340px] flex-col rounded-xl border border-border bg-white px-5 pb-6 pt-14 text-center shadow-sm">
+    <div className="relative flex flex-col rounded-xl border border-border bg-white px-5 pb-6 pt-14 text-center shadow-sm">
       <span className="on-dark absolute left-1/2 top-0 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-gold bg-navy shadow-md">
         <Badge size={32} className="text-accent" aria-hidden="true" />
       </span>
@@ -21,7 +21,9 @@ export default function AchievementCard({ achievement }: { achievement: Achievem
         {achievement.title}
       </h3>
 
-      <GoldDivider />
+      <div className="my-3">
+        <GoldDivider />
+      </div>
 
       <p className="font-heading text-lg text-navy">{achievement.studentName}</p>
       <p className="mt-0.5 text-sm text-text-secondary">{achievement.studentDetail}</p>
@@ -37,11 +39,11 @@ export default function AchievementCard({ achievement }: { achievement: Achievem
             Marks Obtained
           </p>
           <p className="font-heading text-xl font-bold text-accent">{achievement.marks}</p>
-          <p className="text-sm text-text-secondary">{achievement.grade}</p>
+          <p className="text-sm text-text-secondary">{achievement.exam}</p>
         </div>
       </div>
 
-      <div className="mb-4 border-t border-border" />
+      <div className="my-4 border-t border-border" />
 
       <p className="flex items-center justify-center gap-2 text-sm text-navy/80">
         <PiStarFill size={14} className="shrink-0 text-accent" aria-hidden="true" />

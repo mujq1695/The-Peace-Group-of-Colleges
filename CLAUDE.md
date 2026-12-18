@@ -16,6 +16,7 @@ Institutional website for The PEACE Group of Schools & Colleges. Next.js (App Ro
 - [docs/content-gap-analysis.md](docs/content-gap-analysis.md) — content/feature gaps vs. the real PEACE site and top school websites, with prioritized recommendations. Read when deciding what page/section to build next.
 - [docs/deep-content-audit.md](docs/deep-content-audit.md) — real policy content recovered from a full crawl of thepeace.edu.pk's sub-pages (fees, attendance, uniform, etc.), plus international top-university design/accessibility benchmarks. Read before editing Admissions, Fee Structure, Student Affairs, or About content.
 - [docs/portal-system-plan.md](docs/portal-system-plan.md) — Phase 2 plan: the staff/admissions portal, per-campus accounts, application workflow, SMTP/SMS/CRM integration. Not started — this site is still static/backend-free. Read before scoping any portal/auth/database work so nothing agreed earlier gets missed.
+- [docs/deployment.md](docs/deployment.md) — email (SMTP) setup, environment variables, Vercel steps, SMS options. Read before touching email sending or deploying.
 
 ## Strict Rules
 - Follow [docs/design.md](docs/design.md) exactly — do not introduce new colors, fonts, or motifs without updating that file first. Reuse the existing signature motifs (crest `Logo`, `GoldDivider`, navy stats band, gold card underline) rather than inventing new ones per page.

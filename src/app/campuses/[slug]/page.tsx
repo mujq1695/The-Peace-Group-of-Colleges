@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
 import GoldDivider from "@/components/ui/GoldDivider";
@@ -39,6 +40,8 @@ export default async function CampusDetailPage({
   const campus = getCampusBySlug(slug);
   if (!campus) notFound();
 
+  const [mainPhoto, ...morePhotos] = campus.photos;
+
   const campusJsonLd = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
@@ -47,6 +50,7 @@ export default async function CampusDetailPage({
     url: `${SITE_URL}/campuses/${campus.slug}`,
     description: campus.description,
     telephone: campus.contact.phone[0],
+    image: mainPhoto && `${SITE_URL}${mainPhoto.src}`,
     address: {
       "@type": "PostalAddress",
       streetAddress: campus.contact.address,
@@ -59,8 +63,19 @@ export default async function CampusDetailPage({
     <div>
       <JsonLd data={campusJsonLd} />
       <section className="on-dark relative bg-navy">
-        <PlaceholderImage label={campus.heroImageLabel} className="absolute inset-0 h-full w-full" />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/85 to-navy/50" />
+        {mainPhoto ? (
+          <Image
+            src={mainPhoto.src}
+            alt={mainPhoto.alt}
+            fill
+            preload
+            sizes="100vw"
+            className="object-cover"
+          />
+        ) : (
+          <PlaceholderImage label="" className="absolute inset-0 h-full w-full" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/75 to-navy/20" />
         <Container className="relative z-10 flex min-h-[340px] flex-col justify-center gap-3 py-20">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
             {campus.region}
@@ -79,6 +94,18 @@ export default async function CampusDetailPage({
             <p className="text-base leading-relaxed text-text-secondary md:text-lg">
               {campus.description}
             </p>
+
+            {morePhotos.map((photo) => (
+              <div key={photo.src} className="relative aspect-[9/4] w-full overflow-hidden rounded-lg">
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  fill
+                  sizes="(min-width: 1024px) 800px, 100vw"
+                  className="object-cover"
+                />
+              </div>
+            ))}
 
             <h3 className="mt-4 font-heading text-xl font-bold text-navy">Programs Offered</h3>
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -117,7 +144,7 @@ export default async function CampusDetailPage({
                 </a>
               )}
             </div>
-            <Button href="/admissions" className="w-full">
+            <Button href={`/apply?campus=${campus.slug}`} className="w-full">
               Apply to This Campus <span aria-hidden="true">→</span>
             </Button>
           </aside>

@@ -2,29 +2,65 @@
 
 import { useState, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
+import { SelectField, TextField } from "@/components/forms/fields";
+import { campuses } from "@/data/campuses";
+import { CONTACT_EMAIL } from "@/lib/site";
+import {
+  CONTACT_FIELDS,
+  CONTACT_LIMITS,
+  EMPTY_CONTACT,
+  validateContact,
+  type ContactErrors,
+  type ContactField,
+} from "@/lib/contact/validation";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
+const CAMPUS_OPTIONS = campuses.map(({ slug, name }) => ({ value: slug, label: name }));
+
 export default function ContactForm() {
+  const [values, setValues] = useState(EMPTY_CONTACT);
+  const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<Status>("idle");
+
+  const field = (name: ContactField) => ({
+    name,
+    value: values[name],
+    error: errors[name],
+    onChange: (value: string) => {
+      setValues((current) => ({ ...current, [name]: value }));
+      setErrors((current) => ({ ...current, [name]: undefined }));
+    },
+  });
+
+  function showErrors(found: ContactErrors) {
+    setErrors(found);
+    const first = CONTACT_FIELDS.find((name) => found[name]);
+    if (first) document.getElementById(first)?.focus();
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === "submitting") return;
+
+    const website = new FormData(event.currentTarget).get("website");
+    const found = validateContact(values);
+    if (Object.keys(found).length > 0) return showErrors(found);
+
     setStatus("submitting");
-
-    const formData = new FormData(event.currentTarget);
-    const payload = Object.fromEntries(formData.entries());
-
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...values, website }),
       });
-
+      if (response.status === 422) {
+        setStatus("idle");
+        return showErrors((await response.json()).errors);
+      }
       if (!response.ok) throw new Error("Request failed");
+      setValues(EMPTY_CONTACT);
       setStatus("success");
-      event.currentTarget.reset();
     } catch {
       setStatus("error");
     }
@@ -32,86 +68,63 @@ export default function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded-lg border border-border bg-white p-6 text-center">
+      <div role="status" className="rounded-lg border border-border bg-white p-6 text-center">
         <p className="font-heading text-lg font-bold text-navy">Thank you for reaching out.</p>
         <p className="mt-2 text-sm text-text-secondary">
-          Our team will get back to you shortly.
+          Your message has been sent. Our team will get back to you shortly.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="name" className="text-sm font-semibold text-navy">
-            Full Name
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            required
-            className="rounded-md border border-border px-4 py-3 text-sm focus:border-accent focus:outline-none"
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="phone" className="text-sm font-semibold text-navy">
-            Phone Number
-          </label>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            required
-            className="rounded-md border border-border px-4 py-3 text-sm focus:border-accent focus:outline-none"
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="text-sm font-semibold text-navy">
-          Email Address
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          className="rounded-md border border-border px-4 py-3 text-sm focus:border-accent focus:outline-none"
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <TextField
+          {...field("name")}
+          label="Full name"
+          autoComplete="name"
+          maxLength={CONTACT_LIMITS.name}
+        />
+        <TextField
+          {...field("phone")}
+          label="Phone number"
+          type="tel"
+          autoComplete="tel"
+          placeholder="0342-3131444"
+          maxLength={CONTACT_LIMITS.phone}
         />
       </div>
+      <TextField
+        {...field("email")}
+        label="Email address"
+        type="email"
+        autoComplete="email"
+        optional
+        maxLength={CONTACT_LIMITS.email}
+      />
+      <SelectField
+        {...field("campus")}
+        label="Campus"
+        optional
+        options={CAMPUS_OPTIONS}
+        placeholder="Any campus or head office"
+      />
+      <TextField
+        {...field("message")}
+        label="Message"
+        rows={5}
+        maxLength={CONTACT_LIMITS.message}
+      />
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="campus" className="text-sm font-semibold text-navy">
-          Campus of Interest
-        </label>
-        <input
-          id="campus"
-          name="campus"
-          type="text"
-          placeholder="e.g. Abbottabad Hill Campus"
-          className="rounded-md border border-border px-4 py-3 text-sm focus:border-accent focus:outline-none"
-        />
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor="message" className="text-sm font-semibold text-navy">
-          Message
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          rows={5}
-          required
-          className="rounded-md border border-border px-4 py-3 text-sm focus:border-accent focus:outline-none"
-        />
+      {/* Hidden from people; only bots fill it in. */}
+      <div className="hidden" aria-hidden="true">
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
       {status === "error" && (
-        <p className="text-sm text-red-600">
-          Something went wrong. Please try again or call us directly.
+        <p role="alert" className="text-sm font-medium text-red">
+          Your message could not be sent. Please try again, or write to {CONTACT_EMAIL}.
         </p>
       )}
 

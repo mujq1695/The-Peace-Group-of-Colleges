@@ -51,7 +51,7 @@ export default function AchievementsPage() {
                 </div>
                 <div className="grid grid-cols-1 gap-x-6 gap-y-16 md:grid-cols-3">
                   {items.map((achievement) => (
-                    <AchievementCard key={achievement.title} achievement={achievement} />
+                    <AchievementCard key={achievement.studentName} achievement={achievement} />
                   ))}
                 </div>
               </div>

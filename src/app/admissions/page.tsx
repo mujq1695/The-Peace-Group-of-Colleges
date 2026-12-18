@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 const STEPS = [
   {
     step: "01",
-    title: "Visit the Admissions Portal",
-    body: "Open our Online Admission Portal to begin — no paperwork needed to start.",
+    title: "Open the Application Form",
+    body: "Choose Apply Online and pick your campus — no paperwork needed to start.",
   },
   {
     step: "02",
@@ -25,12 +25,12 @@ const STEPS = [
   {
     step: "03",
     title: "Submit",
-    body: "Review your entries, then submit the form through the portal.",
+    body: "Review your entries, then submit the form and save the reference number you receive.",
   },
   {
     step: "04",
     title: "Follow Up With Us",
-    body: "Call 0342-3131444 or email admission@thepeace.edu.pk to confirm your submission and next steps.",
+    body: "Call 0342-3131444 or email admission@thepeace.edu.pk with your reference number to confirm the next steps.",
   },
 ];
 
@@ -81,8 +81,8 @@ export default function AdmissionsPage() {
             , or contact your nearest campus for guidance specific to your child&apos;s grade.
           </p>
           <div className="flex flex-col gap-4 sm:flex-row">
-            <Button href="https://admissions.thepeace.edu.pk/" external>
-              Apply Online <span aria-hidden="true">↗</span>
+            <Button href="/apply">
+              Apply Online <span aria-hidden="true">→</span>
             </Button>
             <Button href="/contact" variant="secondary">
               Contact Us

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FaFacebookF, FaInstagram, FaYoutube } from "react-icons/fa6";
 import { PiArrowSquareOutBold } from "react-icons/pi";
+import FacebookFeed from "@/components/layout/FacebookFeed";
 import Container from "@/components/ui/Container";
 import Logo from "@/components/ui/Logo";
 import { campuses } from "@/data/campuses";
@@ -8,6 +9,7 @@ import { SOCIAL_PROFILES } from "@/lib/site";
 
 const QUICK_LINKS = [
   { label: "About Us", href: "/about" },
+  { label: "Leadership", href: "/about#leadership" },
   { label: "Academics", href: "/academics" },
   { label: "Admissions", href: "/admissions" },
   { label: "Student Affairs", href: "/student-affairs" },
@@ -17,6 +19,7 @@ const QUICK_LINKS = [
 ];
 
 const INFO_LINKS = [
+  { label: "Apply Online", href: "/apply" },
   { label: "Admissions Process", href: "/admissions" },
   { label: "Fee Structure", href: "/admissions/fee-structure" },
   { label: "Uniform & Conduct", href: "/student-affairs#uniform" },
@@ -27,7 +30,6 @@ const INFO_LINKS = [
 ];
 
 const PORTAL_LINKS = [
-  { label: "Apply Online", href: "https://admissions.thepeace.edu.pk/" },
   { label: "Google Classroom", href: "https://classroom.google.com/" },
   { label: "Staff & Faculty Mail", href: "https://bit.ly/35Uiz4i" },
 ];
@@ -49,7 +51,7 @@ export default function Footer() {
 
   return (
     <footer className="on-dark bg-navy text-white/80">
-      <Container className="grid grid-cols-1 gap-10 py-14 md:grid-cols-4">
+      <Container className="grid grid-cols-1 gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_1fr_320px]">
         <div>
           <div className="flex items-center gap-3">
             <Logo size={68} />
@@ -82,6 +84,34 @@ export default function Footer() {
                 <Icon size={15} aria-hidden="true" />
               </a>
             ))}
+          </div>
+
+          <h3 className="mb-4 mt-8 font-heading text-sm font-semibold uppercase tracking-[0.15em] text-accent">
+            Contact Us
+          </h3>
+          <ul className="flex flex-col gap-3 text-sm text-white/70">
+            <li className="flex items-start gap-2">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-accent" />
+              Mehtab Abbasi Road, Abbottabad, KP
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-accent" />
+              <a href="tel:03423131444" className="hover:text-white transition-colors">
+                0342-3131444
+              </a>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-accent" />
+              <a href="mailto:info@thepeace.edu.pk" className="hover:text-white transition-colors">
+                info@thepeace.edu.pk
+              </a>
+            </li>
+          </ul>
+
+          <div className="mt-6 flex items-center gap-4 text-sm">
+            <Link href="/campuses" className="font-semibold text-accent hover:text-white transition-colors">
+              View all {campuses.length} campuses →
+            </Link>
           </div>
         </div>
 
@@ -136,32 +166,9 @@ export default function Footer() {
 
         <div>
           <h3 className="mb-4 font-heading text-sm font-semibold uppercase tracking-[0.15em] text-accent">
-            Contact Us
+            Latest on Facebook
           </h3>
-          <ul className="flex flex-col gap-3 text-sm text-white/70">
-            <li className="flex items-start gap-2">
-              <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-accent" />
-              Mehtab Abbasi Road, Abbottabad, KP
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-accent" />
-              <a href="tel:03423131444" className="hover:text-white transition-colors">
-                0342-3131444
-              </a>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-accent" />
-              <a href="mailto:info@thepeace.edu.pk" className="hover:text-white transition-colors">
-                info@thepeace.edu.pk
-              </a>
-            </li>
-          </ul>
-
-          <div className="mt-6 flex items-center gap-4 text-sm">
-            <Link href="/campuses" className="font-semibold text-accent hover:text-white transition-colors">
-              View all {campuses.length} campuses →
-            </Link>
-          </div>
+          <FacebookFeed />
         </div>
       </Container>
 

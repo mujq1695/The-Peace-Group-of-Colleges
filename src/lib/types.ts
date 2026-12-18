@@ -4,6 +4,16 @@ export type CampusContact = {
   email?: string;
 };
 
+export type SelectOption = {
+  value: string;
+  label: string;
+};
+
+export type Photo = {
+  src: string;
+  alt: string;
+};
+
 export type Campus = {
   slug: string;
   name: string;
@@ -12,13 +22,35 @@ export type Campus = {
   description: string;
   programs: string[];
   contact: CampusContact;
-  heroImageLabel: string;
+  /** First photo is the main one. Empty falls back to PlaceholderImage. */
+  photos: Photo[];
 };
 
 export type Testimonial = {
   quote: string;
   name: string;
   role: string;
+};
+
+export type Leader = {
+  name: string;
+  role: string;
+  organization: string;
+  /** Path under public/. */
+  photo: string;
+};
+
+export type Alumnus = {
+  name: string;
+  /** Final class and year, e.g. "F.Sc 2024". */
+  classOf: string;
+  /** Board position, award, etc. */
+  achievement?: string;
+  campus?: string;
+  /** What they do today: university, job, etc. */
+  now?: string;
+  /** Path under public/, e.g. "/alumni/full-name.jpg". */
+  photo?: string;
 };
 
 export type NewsItem = {
@@ -28,6 +60,7 @@ export type NewsItem = {
   excerpt: string;
   body: string[];
   category: string;
+  photo?: Photo;
 };
 
 export type Achievement = {
@@ -36,7 +69,7 @@ export type Achievement = {
   studentName: string;
   studentDetail: string;
   marks: string;
-  grade: string;
+  exam: string;
   note: string;
   icon: "trophy" | "medal" | "award";
 };
@@ -60,6 +93,7 @@ export type SearchEntry = {
 
 export type GalleryCategory =
   | "National Contest"
+  | "International Contest"
   | "School Events"
   | "College Events"
   | "Fun Gala"
@@ -70,6 +104,7 @@ export type GalleryItem = {
   id: string;
   category: GalleryCategory;
   title: string;
+  src: string;
 };
 
 export type CoCurricularActivity = {
@@ -82,10 +117,10 @@ export type PolicyPoint = {
   body: string;
 };
 
-export type UniformSet = {
+export type Uniform = {
   level: string;
-  season: "Summer" | "Winter";
-  items: string[];
+  group: "Boys" | "Girls";
+  seasons: { season: "Summer" | "Winter"; photo: string; items: string[] }[];
 };
 
 export type ProcessStep = {
