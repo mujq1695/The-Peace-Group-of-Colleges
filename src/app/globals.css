@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+:root {
+  /* Theme: real PEACE badge colors (2026-12-17 v2), sampled directly from the official
+     badge artwork in public/Gemini_Generated_Image.png (shield field, crenellation bar).
+     navy-dark and gold-dark are derived (darkened) from these two sampled values, not
+     separately sampled. gold-dark is tuned to clear WCAG AA (4.63:1) against our
+     `background` (#F8F7F4) while staying visibly part of the same gold family.
+     An earlier v1 pass (same day) sampled a *different* source image and produced a
+     blue that read as too purple (#3E4095) and a yellow that read as too pale/neon
+     (#FFF212) — superseded by this pass, kept here only as a revert note:
+       --color-navy: #3e4095; --color-navy-dark: #282a61;
+       --color-gold: #fff212; --color-gold-dark: #c29b00;
+     Previous "premium navy/gold" theme (approved from mockups, used before 2026-12-17) —
+     revert to that instead by restoring:
+       --color-navy: #0a1f44; --color-navy-dark: #051329;
+       --color-gold: #d4af37; --color-gold-dark: #b8922a;
+  */
+  --color-navy: #1f337e;
+  --color-navy-dark: #131f4c;
+  --color-gold: #fdc520;
+  --color-gold-dark: #8a6c08;
+  /* Red, sampled from the same badge artwork (ribbon banner) — used only for the "PEACE"
+     word in the wordmark, matching the real badge's red lettering. Same light/dark split
+     as gold: --color-red (5.02:1 on white) is too low-contrast on navy (2.28:1), so
+     --color-red-light (4.54:1 on navy) is used there instead, via --color-peace-red +
+     .on-dark, exactly like --color-accent. */
+  --color-red: #d32d2f;
+  --color-red-light: #ff7a7a;
+  --color-peace-red: var(--color-red);
+  --color-background: #f8f7f4;
+  --color-charcoal: #1a1a1a;
+  --color-text-secondary: #5a5a5a;
+  --color-border: #e5e2dc;
+
+  /* Context-aware accent: resolves to the legible shade for whatever background it's
+     actually sitting on, so a component never has to choose between `gold`/`gold-dark`
+     by hand. Default assumes a light background; `.on-dark` (applied once, on whatever
+     element sets a navy/charcoal background) flips every descendant automatically via
+     normal CSS custom-property inheritance — no per-component plumbing needed.
+     Changing the brand yellow itself is still just the two --color-gold* lines above;
+     this only controls which one applies where. */
+  --color-accent: var(--color-gold-dark);
+
+  --font-heading: var(--font-playfair);
+  --font-body: var(--font-inter);
+  --font-display: var(--font-playfair);
+}
+
+.on-dark {
+  --color-accent: var(--color-gold);
+  --color-peace-red: var(--color-red-light);
+}
+
+@theme inline {
+  --color-navy: var(--color-navy);
+  --color-navy-dark: var(--color-navy-dark);
+  --color-gold: var(--color-gold);
+  --color-gold-dark: var(--color-gold-dark);
+  --color-accent: var(--color-accent);
+  --color-red: var(--color-red);
+  --color-red-light: var(--color-red-light);
+  --color-peace-red: var(--color-peace-red);
+  --color-background: var(--color-background);
+  --color-charcoal: var(--color-charcoal);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-border: var(--color-border);
+
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

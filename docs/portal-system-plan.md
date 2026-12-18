@@ -1,0 +1,120 @@
+# Staff / Admissions Portal System — Future Phase Plan
+
+Status: **planning only — not started.** This is Phase 2 of the project, scheduled after the current static site is finalized, committed, and pushed. Captured here so nothing discussed gets lost before we get to it. Update this doc as the plan evolves; don't let it go stale in someone's memory instead.
+
+## Why this is a separate phase, not an extension
+The current site (`docs/architecture.md`) is explicitly static/backend-free — no database, no auth, no persistence. Everything below requires a real backend: a database, authentication, file storage (for document uploads), and transactional email/SMS providers. When we start this, it gets its own architecture doc rather than retrofitting the brochure site's.
+
+## Core flow (as specified)
+1. Each campus has its own staff account.
+2. A **Super Admin** role can see applications across **all** campuses; campus staff see only their own campus's applications.
+3. Students apply via a **custom application form** (replacing the current generic Google Form used for all campuses).
+   - **V1 (build first, simple)**: basic personal info, last education completed, campus selected from a dropdown, and whatever else is standard/required for school/college registration.
+   - **V2 (later)**: document uploads — report cards, birth certificate, photos, etc. (similar to international college application document requirements).
+4. Flow: student clicks "Apply to This Campus" on a campus page → the application form opens, tied to that specific campus (and that campus's notification email).
+5. On submission:
+   - The application record is saved and visible **only** to that campus's staff account (plus Super Admin, who sees everything).
+   - A notification email is sent to the relevant campus's email address.
+6. Staff can, from the portal:
+   - View the full application.
+   - Accept or reject it.
+   - Manually contact the student/parent using the contact details they submitted.
+   - Change the application's status.
+7. On status change:
+   - An email is sent to the student's/parent's email.
+   - If a free/affordable SMS service is available, an SMS alert also goes to the phone number given in the application.
+
+## Account & Credential Management (no public self-registration)
+
+Added 2026-12-17. There is no open sign-up — nobody can register themselves. Every account is created by someone above them in the role hierarchy.
+
+**Bootstrapping the first account:**
+Since nobody can create a Super Admin except another Super Admin, the very first Super Admin account can't be made through the UI — it has to be seeded directly (a one-time setup script or manual database entry at deployment). After that, the UI handles everything.
+
+**Who can create/edit what:**
+- **Super Admin**: creates, edits, and deactivates accounts for any role at any campus (Campus Admin, Admissions Officer). Can update any account's email or trigger a password reset. Can also create additional Super Admin accounts if needed.
+- **Campus Admin**: creates/edits/deactivates Admissions Officer accounts *only within their own campus* (per the three-tier role model above). Cannot touch other campuses or Super Admin accounts.
+- Deactivate, don't delete — when staff leave, suspend the account rather than removing it, so the audit log and application history it's attached to stay intact.
+
+**Self-service password reset vs. credential change requests — these should be two different flows, not one:**
+- *Forgot password* (staff still has access to their registered email): standard self-serve flow — staff requests a reset, a secure time-limited reset link is emailed to the address already on file, no admin involved. This is routine and shouldn't need to wait on a human.
+- *Credential change request* (changing the registered email itself, or lost access to the current email entirely — the scenario you described): this is more sensitive (it's changing the account's identity, not just its password) and should go through Super Admin approval:
+  1. Staff submits a request from their account: what they want changed (new email address, or "I've lost access, please reset me") plus an optional reason.
+  2. Request lands in a **"Pending Account Requests"** queue visible to Super Admin — requester name, campus, role, what's being requested, timestamp.
+  3. Super Admin **Approves** or **Rejects**:
+     - Approve + email change → a confirmation link is sent to the **new** email to verify ownership before the change takes effect (prevents someone typo-ing or hijacking an account via a bogus request).
+     - Approve + password reset → Super Admin triggers a secure reset link sent to the (verified) email on file. Super Admin never sees or sets a raw password directly — avoids passwords ever sitting in plaintext in an email or admin screen.
+     - Reject → optional reason attached.
+  4. Either way, the requester is notified of the outcome (approved + next steps, or rejected + reason) and the request's status updates from **Pending** to **Approved** or **Rejected** — nothing sits in limbo.
+  5. Logged in the audit trail, same as application status changes.
+- The same request/approval pattern extends naturally to **Alumni** accounts if/when those exist (per the differentiated-views section below) — same flow, just a different account type.
+
+**Worth adding on top of what was described:**
+- Optional 2FA for Super Admin and Campus Admin accounts — they're handling children's personal data, worth the extra step.
+- Rate-limit credential change requests per account (e.g. don't allow spamming the queue).
+- Super Admin gets a full accounts list across every campus — role, status (active/suspended), last login — for a quick at-a-glance audit.
+
+## Duplicate Application Prevention
+
+Added 2026-12-17. Before a new application is accepted, check whether the applicant already has an **active** application elsewhere.
+
+**Matching logic:** match on phone number **+** student full name **+** date of birth together — not phone number alone. A shared family/parent phone number is common (siblings applying separately), so phone-only matching would wrongly block a sibling's application. The combination avoids that false positive while still catching true duplicates.
+
+**What counts as "active" (blocks a new application) vs. not:**
+- Blocks: Draft, Submitted, Under Review, Test/Interview Scheduled, Waitlisted, Accepted (not yet Enrolled).
+- Does **not** block: Enrolled, Rejected, or Cancelled — a student who was rejected elsewhere, already enrolled, or withdrew their own prior application should be free to apply again without being stuck.
+
+**Flow:**
+1. Student starts a new application (any campus, including the same one).
+2. System checks for an existing active application matching phone + name + DOB.
+3. If found: stop before the new form opens, and show "You already have an active application with **[Campus Name]** (Status: **[X]**). Please cancel that application first if you'd like to apply elsewhere." with a direct link to manage it.
+4. Managing/cancelling the existing application happens through the same public "Track My Application" page (reference number + phone, no login needed) — a self-service **Cancel Application** action, not something they have to call or email staff for.
+5. Once cancelled, they're free to submit the new application immediately.
+
+## Suggested additions (agreed to track, not yet built)
+
+**Roles & permissions — three tiers, not two:**
+- Super Admin (all campuses, full control)
+- Campus Principal/Admin (full control of their own campus, manages their own staff accounts)
+- Admissions Officer (processes applications for their campus, no account management)
+
+**Accountability:**
+- Audit log on every application — who changed status, when, to what. Needed for both internal accountability and answering parent disputes ("why was my child rejected").
+
+**Richer status workflow than Accept/Reject:**
+Draft → Submitted → Under Review → Test/Interview Scheduled → Waitlisted → Accepted → Enrolled (fee paid) → Rejected. Matches the fact that a placement assessment already exists in the real admissions process (see `deep-content-audit.md`).
+
+**Applicant-facing tracking (no login required for applicants):**
+- An application reference number issued immediately on submission.
+- A public "Track My Application" page: reference number + phone number → status, no account needed.
+
+**Operational features:**
+- Seat/quota tracking per grade per campus — real-time remaining seats, optional auto-waitlist when full.
+- Session/year versioning — applications tagged to e.g. "Session 2026-2027" so years don't collide and historical reporting still works.
+- Duplicate-application detection — see the dedicated "Duplicate Application Prevention" section above for the full flow.
+- Bulk export (Excel/CSV) per campus or per session, for board-level reporting.
+- Super Admin dashboard: applications per campus per grade, submitted→accepted→enrolled conversion funnel, trends over time.
+
+**Communications:**
+- Templated, editable emails/SMS rather than ad hoc — "Application Received," "Document Needed," "Interview Scheduled," "Accepted – Next Steps," "Rejected," each with merge fields (student name, campus name). Super Admin manages templates.
+- Consider **WhatsApp Business API** alongside or instead of SMS — likely more reliable/affordable for Pakistani numbers than a generic SMS gateway, and the site already uses WhatsApp as a trust channel.
+
+**Security/data handling:**
+- Campus staff must only ever see their own campus's applicants at the data layer (not just hidden in the UI).
+- A real retention/backup policy for applications year over year.
+
+## Differentiated site views (related, same future phase)
+
+- **Prospective parents/students** (today's main audience): what already exists — Admissions, Fee Structure, Achievements, Gallery, FAQ — plus the "I am a..." homepage entry point (separately proposed, not yet built, see `phases.md`).
+- **Current parents**: PTM dates, their specific campus's contact (not the generic office), fee due reminders, and eventually a login showing their child's attendance %, results history, fee payment history.
+- **Current students**: don't duplicate Google Classroom (already the LMS) — link out to it clearly, and keep our own site focused on what Classroom doesn't do: achievement records, co-curricular sign-ups, event calendar.
+- **Alumni**: later, an opt-in alumni directory, invitations back for PEACE Festival, possibly a referral/mentorship angle.
+- **Staff/faculty**: existing portal links (Classroom, staff mail) plus, eventually, the admissions portal itself and an internal announcements page.
+
+## Sequencing (per user's plan, 2026-12-17)
+1. Finish current static-site polish (the "minor changes" round).
+2. Commit + push existing work to GitHub (`mujq1695/The-Peace-Group-of-Colleges`).
+3. Build this portal/staff-admin system.
+4. Integrate SMTP (email) + SMS flow.
+5. Integrate a CRM so content sections (text, images, news, blog, achievement cards) become editable/dynamic without a code change.
+6. Final pass: look-and-feel tweaks, issue fixes, SEO, responsiveness, deployment.
