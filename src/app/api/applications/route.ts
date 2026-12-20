@@ -37,8 +37,19 @@ export async function POST(request: Request) {
     submittedAt: now.toISOString(),
   });
 
-  if (!(await deliverApplication(record))) {
+  const delivery = await deliverApplication(record);
+  if (delivery.result === "duplicate") {
+    const { campusSlug, status } = delivery.existing;
+    return NextResponse.json(
+      { ok: false, error: "duplicate", campusSlug, status },
+      { status: 409 }
+    );
+  }
+  if (delivery.result === "failed") {
     return NextResponse.json({ ok: false, error: "unavailable" }, { status: 503 });
   }
-  return NextResponse.json({ ok: true, reference: record.reference }, { status: 201 });
+  return NextResponse.json(
+    { ok: true, reference: record.reference, trackable: delivery.trackable },
+    { status: 201 }
+  );
 }

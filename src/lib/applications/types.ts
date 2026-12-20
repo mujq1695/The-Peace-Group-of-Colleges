@@ -15,6 +15,32 @@ export type ApplicationStatus =
   | "rejected"
   | "cancelled";
 
+/** The family can still cancel from these. */
+export const CANCELLABLE_STATUSES: ApplicationStatus[] = [
+  "submitted",
+  "under-review",
+  "assessment-scheduled",
+  "waitlisted",
+  "accepted",
+];
+
+/** Who is looking at applications in the portal. Everyone but a super admin has one campus. */
+export type StaffViewer =
+  | { role: "super-admin" }
+  | { role: "campus-admin" | "admissions-officer"; campusSlug: string };
+
+/** What "Track My Application" shows. Leaves out the address, CNIC, marks and contact details. */
+export type TrackedApplication = {
+  reference: string;
+  status: ApplicationStatus;
+  studentName: string;
+  campusSlug: string;
+  className: string;
+  session: string;
+  submittedOn: string;
+  canCancel: boolean;
+};
+
 /** Raw form state: every field is a string so it can be bound to inputs and sent as JSON. */
 export const EMPTY_APPLICATION = {
   studentName: "",
@@ -55,7 +81,7 @@ export type ApplicationErrors = Partial<Record<ApplicationField, string>>;
 
 /** What gets stored: cleaned values, grouped, with fields that don't apply left out. */
 export type ApplicationRecord = {
-  /** Given to the family. With the phone number, it will open "Track My Application". */
+  /** Given to the family. With the phone number, it opens "Track My Application". */
   reference: string;
   session: string;
   status: ApplicationStatus;

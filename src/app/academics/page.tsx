@@ -57,7 +57,7 @@ export default function AcademicsPage() {
             Montessori to F.Sc
           </h2>
           <GoldDivider align="left" />
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-5">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {LEVELS.map((level) => (
               <div key={level.stage} className="flex flex-col gap-2 rounded-lg border border-border bg-background p-5">
                 <span className="font-heading text-lg font-bold text-navy">{level.stage}</span>

@@ -130,6 +130,13 @@ Reference: user-supplied screenshot of a Sunshine International School site (sav
 - [ ] **Nowshera Cantt** shows the GT Road photo for now, as asked (the old site has only a tiny stretched one of Cantt). Replace it when the school sends one.
 - [ ] Deploy to Vercel (steps in [deployment.md](deployment.md)).
 
+## Database and application tracking (2026-12-20)
+- [x] Applications saved to Postgres, one active application per student per session, with status history and per-campus access rules ready for the portal.
+- [x] **Track My Application** (`/track`): status, details, and cancelling. Linked from the top bar, footer, mobile menu, /apply, the success screen and the confirmation email.
+- [x] Responsive fixes: top bar, header (menu button below 1280px), hero contrast, footer, academics and alumni.
+- [ ] Create the Neon database, set `DATABASE_URL`, run `npm run db:migrate` (see [deployment.md](deployment.md)).
+- [ ] Next: staff sign-in and portal (see [portal-system-plan.md](portal-system-plan.md)).
+
 - `data/testimonials.ts` has exactly one entry (the real Chairman quote) — add real parent/student testimonials once the school has collected them; the component already supports more than one (not yet built as a carousel, since there's only one entry).
 - Consider (not yet built, flagged in `deep-content-audit.md`): a lightweight "I am a..." audience-segmented entry point on the homepage — this pattern recurred across every single international benchmark site we looked at.
 

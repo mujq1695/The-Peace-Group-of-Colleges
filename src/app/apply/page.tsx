@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ApplicationFormLoader from "@/components/apply/ApplicationFormLoader";
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -27,6 +28,12 @@ export default function ApplyPage() {
       <section className="bg-background pb-16 md:pb-24">
         <Container className="-mt-24">
           <ApplicationFormLoader />
+          <p className="mt-6 text-center text-sm text-text-secondary">
+            Already applied?{" "}
+            <Link href="/track" className="font-semibold text-navy underline hover:text-accent">
+              Track your application
+            </Link>
+          </p>
           <noscript>
             <p className="mt-6 text-center">
               This form needs JavaScript. To apply by phone, call {ADMISSIONS_PHONE}.

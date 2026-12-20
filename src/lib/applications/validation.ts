@@ -92,6 +92,15 @@ export function localPhone(value: string): string {
   return value.replace(/^\+92/, "0").replace(/^(03\d{2})(\d{7})$/, "$1-$2");
 }
 
+/** Tidies a typed reference (pg 2026 abc234) to PG-2026-ABC234. */
+export function normalizeReference(value: string): string | null {
+  const match = value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .match(/^PG(\d{4})([A-Z0-9]{6})$/);
+  return match ? `PG-${match[1]}-${match[2]}` : null;
+}
+
 /** Formats a CNIC / B-Form number as 12345-1234567-1 while it is being typed. */
 export function formatCnic(value: string): string {
   const d = digits(value).slice(0, 13);

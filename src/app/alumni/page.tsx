@@ -74,7 +74,7 @@ export default function AlumniPage() {
               Tell us which campus you attended, what year you graduated, and what you&apos;re up
               to now — we read every message.
             </p>
-            <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-col xl:flex-row">
               <Button href="mailto:info@thepeace.edu.pk?subject=Alumni%20Story">
                 Email Us Your Story
               </Button>

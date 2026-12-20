@@ -27,7 +27,9 @@ export default function Hero() {
         preload
         className="object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-navy from-0% via-navy/100 via-25% to-transparent to-100%" />
+      {/* On small screens the text spans the photo, so the whole photo is darkened behind it. */}
+      <div className="absolute inset-0 bg-navy/80 xl:hidden" />
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-navy from-0% via-navy/100 via-25% to-transparent to-100% xl:block" />
 
       <Container className="relative z-10 flex min-h-[85vh] flex-col justify-center py-20">
         <div className="flex max-w-3xl flex-col items-start gap-6">

@@ -20,6 +20,7 @@ const QUICK_LINKS = [
 
 const INFO_LINKS = [
   { label: "Apply Online", href: "/apply" },
+  { label: "Track My Application", href: "/track" },
   { label: "Admissions Process", href: "/admissions" },
   { label: "Fee Structure", href: "/admissions/fee-structure" },
   { label: "Uniform & Conduct", href: "/student-affairs#uniform" },
@@ -51,11 +52,11 @@ export default function Footer() {
 
   return (
     <footer className="on-dark bg-navy text-white/80">
-      <Container className="grid grid-cols-1 gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_1fr_320px]">
+      <Container className="grid grid-cols-1 gap-10 py-14 md:grid-cols-2 xl:grid-cols-[1.3fr_0.7fr_1fr_320px]">
         <div>
           <div className="flex items-center gap-3">
             <Logo size={68} />
-            <span className="flex flex-col items-center leading-tight">
+            <span className="flex flex-col items-center whitespace-nowrap leading-tight">
               <span className="font-heading text-xl font-bold text-white">
                 The <span className="text-[#f13333]">PEACE</span> Group
               </span>

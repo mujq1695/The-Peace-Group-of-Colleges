@@ -13,7 +13,7 @@ export default function Header() {
       <TopBar />
       <Container className="flex h-20 items-center justify-between gap-3 py-3">
         <Link href="/" className="flex shrink-0 items-center gap-2.5 xl:gap-3">
-          <Logo size={70} />
+          <Logo size={70} className="max-sm:h-14 max-sm:w-14" />
           <span className="hidden flex-col items-center whitespace-nowrap leading-tight sm:flex">
             <span className="font-heading text-xl font-bold text-navy xl:text-2xl">
               The <span className="text-peace-red">PEACE</span> Group
@@ -30,7 +30,7 @@ export default function Header() {
 
         <div className="flex shrink-0 items-center gap-2 xl:gap-3">
           <SearchOverlay />
-          <Button href="/apply" className="hidden whitespace-nowrap sm:inline-flex">
+          <Button href="/apply" className="whitespace-nowrap max-sm:px-3">
             Apply Now
             <span aria-hidden="true">→</span>
           </Button>

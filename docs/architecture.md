@@ -1,7 +1,7 @@
 # Architecture — The PEACE Group of Schools & Colleges
 
 ## Stack
-Next.js (App Router, TypeScript), Tailwind CSS. No database — content is static/local (migratable to a CMS later).
+Next.js (App Router, TypeScript), Tailwind CSS. Page content is static/local (migratable to a CMS later). Applications are stored in Postgres (Neon) through `pg`.
 
 ## Folder Map
 ```
@@ -15,6 +15,7 @@ src/
     admissions/page.tsx
     admissions/fee-structure/page.tsx
     apply/page.tsx               Admission application form (5 steps). `?campus=<slug>` preselects a campus
+    track/page.tsx               Track My Application: reference + mobile number, with cancel
     student-affairs/page.tsx    Single page, anchor-linked sections (attendance, results, PTM, conduct, uniform, withdrawal, co-curricular)
     campuses/page.tsx           Campus listing
     campuses/[slug]/page.tsx    Campus detail (generateStaticParams from data/campuses.ts, instant=false, EducationalOrganization JSON-LD)
@@ -27,6 +28,7 @@ src/
     contact/page.tsx
     api/contact/route.ts         POST handler for contact form: validates, emails the campus or head office
     api/applications/route.ts    POST handler for applications: re-validates, issues a reference, calls lib/applications/deliver.ts
+    api/applications/{track,cancel}/route.ts   POST reference + phone; both go through lib/applications/lookup.ts
     sitemap.ts                   MetadataRoute.Sitemap — static routes + campuses + news, from data/* (no DB query)
     robots.ts                    MetadataRoute.Robots — allow all, disallow /api/, points to sitemap.xml
   components/
@@ -36,12 +38,14 @@ src/
     cards/          CampusCard, AchievementCard, NewsCard, AlumniCard, LeaderCard
     forms/          ContactForm
     apply/          ApplicationForm (client; loaded via ApplicationFormLoader), StepFields, StepProgress, fields, ApplicationReview, ApplicationSuccess
+    track/          TrackApplication (client), ApplicationStatusCard
     seo/            JsonLd — thin wrapper for the `<script type="application/ld+json">` pattern, reused by layout/campus/news
   data/
     campuses.ts         Campus content (typed array), one entry per campus
     news.ts             News/events content
     achievements.ts     Toppers/results content (real 2025 results from the school's posters)
     admissions.ts       Current session, classes, programs, boards and other application-form options
+    applicationStatus.ts  What families see for each application status
     alumni.ts           Graduates for /alumni; the section is hidden while empty
     leadership.ts       Executives shown on /about#leadership
     studentAffairs.ts   Attendance/results/PTM/conduct/withdrawal policy content + co-curricular activities
@@ -53,7 +57,9 @@ src/
   lib/
     types.ts        Shared TS types (Campus, NewsItem, Achievement, PolicyPoint, ProcessStep, CoCurricularActivity, GalleryItem, FaqItem, SearchEntry, Nav*)
     site.ts         SITE_URL / SITE_NAME / SOCIAL_PROFILES — single source for sitemap, robots, JSON-LD, metadataBase
-    applications/   types.ts (form values + stored ApplicationRecord), validation.ts (rules shared by browser and API), deliver.ts (where SMTP and the database plug in)
+    applications/   types.ts (form values + stored ApplicationRecord), validation.ts (rules shared by browser and API), deliver.ts (save + email), store.ts (all application SQL), lookup.ts (track/cancel requests)
+    db.ts           Postgres pool and transaction helper
+db/migrations/      SQL files, applied by `npm run db:migrate` (scripts/migrate.mjs)
 public/
   campuses/, gallery/, alumni/, leadership/ — real photos from the school's website, cropped and compressed (max 1800px wide, JPEG)
 ```

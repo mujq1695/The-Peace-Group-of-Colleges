@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   PiBooks,
@@ -16,10 +17,12 @@ import StepProgress from "@/components/apply/StepProgress";
 import Button from "@/components/ui/Button";
 import GoldDivider from "@/components/ui/GoldDivider";
 import { ADMISSIONS_PHONE } from "@/data/admissions";
+import { applicationStatuses } from "@/data/applicationStatus";
 import { campuses } from "@/data/campuses";
 import type {
   ApplicationErrors,
   ApplicationField,
+  ApplicationStatus,
   ApplicationValues,
 } from "@/lib/applications/types";
 import {
@@ -78,6 +81,21 @@ function loadDraft(): Draft {
   }
 }
 
+function duplicateMessage(campusSlug: string, status: ApplicationStatus) {
+  const campus = campuses.find((item) => item.slug === campusSlug);
+  return (
+    <>
+      This student already has an active application with {campus?.name} (status:{" "}
+      {applicationStatuses[status].label}). To apply elsewhere,{" "}
+      <Link href="/track" className="font-semibold text-navy underline">
+        open that application
+      </Link>{" "}
+      and cancel it first. If you don&apos;t have its reference number, call{" "}
+      {campus?.contact.phone[0]}.
+    </>
+  );
+}
+
 // Rendered in the browser only (see ApplicationFormLoader), so reading storage here is safe.
 export default function ApplicationForm() {
   const campusParam = useSearchParams().get("campus");
@@ -94,20 +112,22 @@ export default function ApplicationForm() {
   const [errors, setErrors] = useState<ApplicationErrors>({});
   const [focusField, setFocusField] = useState<{ name: ApplicationField } | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState("");
-  const [reference, setReference] = useState("");
+  const [submitError, setSubmitError] = useState<ReactNode>(null);
+  const [submitted, setSubmitted] = useState<{ reference: string; trackable: boolean } | null>(
+    null
+  );
   const headingRef = useRef<HTMLHeadingElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
   const shownStep = useRef(step);
 
   useEffect(() => {
     try {
-      if (reference) sessionStorage.removeItem(DRAFT_KEY);
+      if (submitted) sessionStorage.removeItem(DRAFT_KEY);
       else sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     } catch {
       // Storage blocked or full: the form still works, it just won't survive a refresh.
     }
-  }, [draft, reference]);
+  }, [draft, submitted]);
 
   // Move to the new step's heading, for screen readers and for small screens.
   useEffect(() => {
@@ -128,7 +148,7 @@ export default function ApplicationForm() {
 
   function goTo(next: number) {
     setErrors({});
-    setSubmitError("");
+    setSubmitError(null);
     setDraft((current) => ({ ...current, step: next }));
   }
 
@@ -145,7 +165,7 @@ export default function ApplicationForm() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (submitting) return;
-    setSubmitError("");
+    setSubmitError(null);
 
     const found = validateApplication(values, new Date(), step === LAST_STEP ? undefined : step);
     if (Object.keys(found).length > 0) return showErrors(found);
@@ -159,7 +179,9 @@ export default function ApplicationForm() {
         body: JSON.stringify({ ...values, website: honeypotRef.current?.value }),
       });
       const result = await response.json();
-      if (response.ok && result.reference) setReference(result.reference);
+      if (response.ok && result.reference) setSubmitted(result);
+      else if (result.error === "duplicate")
+        setSubmitError(duplicateMessage(result.campusSlug, result.status));
       else if (result.errors) showErrors(result.errors);
       else throw new Error(result.error);
     } catch {
@@ -172,10 +194,11 @@ export default function ApplicationForm() {
     }
   }
 
-  if (reference) {
+  if (submitted) {
     return (
       <ApplicationSuccess
-        reference={reference}
+        reference={submitted.reference}
+        trackable={submitted.trackable}
         studentName={values.studentName}
         campus={campuses.find((campus) => campus.slug === values.campusSlug)}
       />
@@ -216,7 +239,7 @@ export default function ApplicationForm() {
           {submitError && (
             <p className="flex items-start gap-2 rounded-md border border-red bg-red/5 p-4 text-sm text-charcoal">
               <PiWarningCircle size={20} className="shrink-0 text-red" aria-hidden="true" />
-              {submitError}
+              <span>{submitError}</span>
             </p>
           )}
         </div>

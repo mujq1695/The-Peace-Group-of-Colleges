@@ -9,6 +9,7 @@ const PAGE_ENTRIES: SearchEntry[] = [
   { title: "Academics", description: "Montessori to F.Sc curriculum and teaching model", href: "/academics", group: "Pages" },
   { title: "Admissions", description: "Process, requirements, and how to apply", href: "/admissions", group: "Pages" },
   { title: "Apply Online", description: "Admission application form for every campus", href: "/apply", group: "Pages" },
+  { title: "Track My Application", description: "Check the status of an application you submitted", href: "/track", group: "Pages" },
   { title: "Fee Structure", description: "Payment schedule and fee policies", href: "/admissions/fee-structure", group: "Pages" },
   { title: "Student Affairs", description: "Attendance, results, conduct, uniform, withdrawal", href: "/student-affairs", group: "Pages" },
   { title: "Campuses", description: "All 11 PEACE campuses across Khyber Pakhtunkhwa", href: "/campuses", group: "Pages" },

@@ -1,6 +1,6 @@
 # Staff / Admissions Portal System — Future Phase Plan
 
-Status: **in progress.** The public V1 application form (`/apply`) is built (2026-12-18); it sends email (see deployment.md) but has no database behind it yet. See "What the form already provides" below. The rest is planning. This is Phase 2 of the project, scheduled after the current static site is finalized, committed, and pushed. Captured here so nothing discussed gets lost before we get to it. Update this doc as the plan evolves; don't let it go stale in someone's memory instead.
+Status: **in progress.** The public V1 application form (`/apply`) is built (2026-12-18); it sends email and, since 2026-12-20, saves to Postgres, with a public "Track My Application" page (`/track`). Staff sign-in and the portal screens are next. See "What the form already provides" below. The rest is planning. This is Phase 2 of the project, scheduled after the current static site is finalized, committed, and pushed. Captured here so nothing discussed gets lost before we get to it. Update this doc as the plan evolves; don't let it go stale in someone's memory instead.
 
 ## Why this is a separate phase, not an extension
 The current site (`docs/architecture.md`) is explicitly static/backend-free — no database, no auth, no persistence. Everything below requires a real backend: a database, authentication, file storage (for document uploads), and transactional email/SMS providers. When we start this, it gets its own architecture doc rather than retrofitting the brochure site's.
@@ -28,7 +28,12 @@ The current site (`docs/architecture.md`) is explicitly static/backend-free — 
 - `ApplicationRecord` in `src/lib/applications/types.ts` is the shape to store. It carries `reference`, `session`, `status`, `submittedAt`, `campusSlug` (who may see it, who gets notified) and `duplicateKey` (phone + name + date of birth).
 - `ApplicationStatus` lists the full workflow below, plus Cancelled. The form only creates `submitted`.
 - `src/lib/applications/deliver.ts` emails the campus and the family, and is the single place to add the duplicate check and database save. If the campus email can't be sent, the family is told to call instead, so nothing is lost silently.
-- Still needed with the database: a unique constraint on `reference`, rate limiting, the duplicate check, and the "Track My Application" page.
+- **Database** (`db/migrations/001_applications.sql`): `applications`, `application_events` (status history: who and when), `staff_accounts` (role and campus; sign-in columns come with the portal) and `rate_limits`.
+- **Who sees what:** `listApplications(viewer)` in `src/lib/applications/store.ts` gives campus staff only their own campus, whatever they ask for, and a super admin everything. Every staff query must take a `StaffViewer` built from the signed-in account, never from the browser's request.
+- **Duplicates:** the database allows one active application per student per session.
+- **Tracking and cancelling** (`/track`): reference + mobile number, limited to 30 lookups per visitor in 15 minutes. Cancelling emails the campus.
+- **When the portal changes a status**, update `applications` and add an `application_events` row in one transaction; `/track` shows it straight away. Texts for families are in `src/data/applicationStatus.ts`.
+- For now an application is saved only if the campus email is sent, because email is the only way staff hear of it. Once staff use the portal, save first and treat the email as a notification (`deliver.ts`).
 - Guardian email is optional on the form because many families don't use one; those families can only get status updates by phone/SMS/WhatsApp.
 
 ## Account & Credential Management (no public self-registration)

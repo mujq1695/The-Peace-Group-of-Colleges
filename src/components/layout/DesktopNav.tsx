@@ -37,7 +37,7 @@ export default function DesktopNav() {
   };
 
   return (
-    <nav className="hidden lg:flex items-center" aria-label="Primary">
+    <nav className="hidden items-center xl:flex" aria-label="Primary">
       {primaryNav.map((item) => {
         const hasChildren = Boolean(item.children?.length);
         const isOpen = openMenu === item.label;
@@ -55,9 +55,9 @@ export default function DesktopNav() {
               href={item.href ?? "/"}
               aria-expanded={hasChildren ? isOpen : undefined}
               aria-haspopup={hasChildren ? "true" : undefined}
-              className="group flex items-center gap-1 whitespace-nowrap px-2.5 py-2 xl:px-4"
+              className="group flex items-center gap-1 whitespace-nowrap px-3 py-2"
             >
-              <span className="relative whitespace-nowrap font-heading text-[15px] text-navy/90 group-hover:text-navy xl:text-base">
+              <span className="relative whitespace-nowrap font-heading text-base text-navy/90 group-hover:text-navy">
                 {item.label}
                 <span
                   className={`absolute -bottom-1 left-0 h-0.5 w-full origin-left bg-accent transition-transform duration-300 ease-out ${

@@ -1,4 +1,14 @@
-# Deployment — Email, Vercel, SMS
+# Deployment — Database, Email, Vercel, SMS
+
+## Database (Neon Postgres)
+Stores applications for "Track My Application" and, later, the staff portal.
+
+1. On vercel.com open the project → Storage → Create Database → Neon, on the free plan. Pick a region near the one the site's functions run in, and connect it to the project. Vercel then sets `DATABASE_URL` for the live site.
+2. Copy `DATABASE_URL` from that database's page into `.env.local`. It contains the password, so never commit or share it.
+3. Run `npm run db:migrate` once to create the tables, and again whenever a file is added to `db/migrations/`. Never edit a migration that has already run.
+4. Redeploy the site.
+
+Until `DATABASE_URL` is set, applications are still emailed but not saved, and can't be tracked. The local site and the live one share this database, so delete test applications before launch, or make a separate Neon branch for testing.
 
 ## Email (SMTP)
 The school's email already runs on Google Workspace (its MX records point to Google), so the website sends through one of the school's own mailboxes. That is free, needs no DNS changes, and messages come from a `@thepeace.edu.pk` address. A paid Workspace account can send 2,000 messages a day.
@@ -20,6 +30,7 @@ In `.env.local`, set `SMTP_USER` and `EMAIL_TEST_TO` to your own Gmail address a
 ### Environment variables
 | Name | Value |
 |---|---|
+| `DATABASE_URL` | The Neon connection string. Vercel sets it when the database is connected |
 | `SMTP_USER` | `admission@thepeace.edu.pk` (required) |
 | `SMTP_PASS` | The app password (required) |
 | `EMAIL_TEST_TO` | Your own address while testing: all email goes there instead of to campuses and families. **Remove it in Production at launch.** |

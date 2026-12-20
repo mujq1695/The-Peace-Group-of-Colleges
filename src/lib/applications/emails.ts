@@ -11,8 +11,13 @@ import {
 } from "@/data/admissions";
 import { renderEmail } from "@/lib/email/template";
 import type { EmailMessage } from "@/lib/email/send";
+import { SITE_URL } from "@/lib/site";
 import { localPhone } from "@/lib/applications/validation";
-import type { ApplicationRecord } from "@/lib/applications/types";
+import {
+  CANCELLABLE_STATUSES,
+  type ApplicationRecord,
+  type TrackedApplication,
+} from "@/lib/applications/types";
 import type { Campus } from "@/lib/types";
 
 const formatDate = (value: string) =>
@@ -30,6 +35,23 @@ const classLabel = (record: ApplicationRecord) =>
   ]
     .filter(Boolean)
     .join(", ");
+
+export const toTracked = (record: ApplicationRecord): TrackedApplication => ({
+  reference: record.reference,
+  status: record.status,
+  studentName: record.student.name,
+  campusSlug: record.campusSlug,
+  className: classLabel(record),
+  session: record.session,
+  submittedOn: formatDate(record.submittedAt),
+  canCancel: CANCELLABLE_STATUSES.includes(record.status),
+});
+
+/** On Vercel this is the live domain, so links work both before and after the domain is moved. */
+const trackingUrl = (reference: string) => {
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return `${host ? `https://${host}` : SITE_URL}/track?reference=${reference}`;
+};
 
 /** The full application, for the chosen campus, with a copy to the head office. */
 export function campusEmail(record: ApplicationRecord, campus: Campus): EmailMessage {
@@ -107,11 +129,43 @@ export function campusEmail(record: ApplicationRecord, campus: Campus): EmailMes
   };
 }
 
+/** Tells the campus that the family cancelled on the website. */
+export function cancellationEmail(record: ApplicationRecord, campus: Campus): EmailMessage {
+  return {
+    to: campus.contact.email ?? ADMISSIONS_EMAIL,
+    cc: campus.contact.email && ADMISSIONS_EMAIL,
+    replyTo: record.guardian.email,
+    subject: `Application cancelled ${record.reference}: ${record.student.name}`,
+    ...renderEmail({
+      eyebrow: `Admissions ${record.session}`,
+      title: "Application Cancelled",
+      preview: `${record.student.name}, ${classLabel(record)}, ${campus.name}`,
+      intro: [
+        `The family has cancelled this application to ${campus.name} on the website. No further action is needed.`,
+      ],
+      highlight: { label: "Reference number", value: record.reference },
+      sections: [
+        {
+          heading: "Application",
+          rows: [
+            ["Student", record.student.name],
+            ["Class", classLabel(record)],
+            ["Received", formatDate(record.submittedAt)],
+            ["Parent or guardian", record.guardian.name],
+            ["Mobile", localPhone(record.guardian.phone)],
+          ],
+        },
+      ],
+    }),
+  };
+}
+
 /** Confirmation for the family. Leaves out the CNIC, address and other private details. */
 export function guardianEmail(
   record: ApplicationRecord,
   campus: Campus,
-  to: string
+  to: string,
+  trackable: boolean
 ): EmailMessage {
   return {
     to,
@@ -154,6 +208,9 @@ export function guardianEmail(
           "Mention your reference number whenever you contact us about this application.",
         ],
       },
+      button: trackable
+        ? { label: "Track Your Application", href: trackingUrl(record.reference) }
+        : undefined,
       outro: [
         "If any of these details are wrong, reply to this email or call the campus.",
         `With best wishes,\nAdmissions Office, ${campus.name}`,

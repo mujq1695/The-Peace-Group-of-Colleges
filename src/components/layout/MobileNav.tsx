@@ -16,7 +16,7 @@ export default function MobileNav() {
   };
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         onClick={() => setIsOpen(true)}
@@ -93,9 +93,12 @@ export default function MobileNav() {
               })}
             </nav>
 
-            <div className="mt-6" onClick={close}>
+            <div className="mt-6 flex flex-col gap-3" onClick={close}>
               <Button href="/apply" className="w-full">
                 Apply Now <span aria-hidden="true">→</span>
+              </Button>
+              <Button href="/track" variant="secondary" className="w-full">
+                Track My Application
               </Button>
             </div>
           </div>

@@ -12,6 +12,7 @@ const SOCIAL_LINKS = [
 ];
 
 const QUICK_LINKS = [
+  { label: "Track Application", href: "/track", external: false },
   { label: "Student Portal", href: "https://classroom.google.com/", external: true },
   { label: "Alumni", href: "/alumni", external: false },
 ];
@@ -19,9 +20,10 @@ const QUICK_LINKS = [
 export default function TopBar() {
   return (
     <div className="on-dark hidden md:block bg-navy-dark text-white/80 text-xs">
-      <div className="mx-auto flex h-9 w-full max-w-7xl items-center justify-between px-4 md:px-8">
+      <div className="mx-auto flex h-9 w-full max-w-7xl items-center justify-between gap-5 whitespace-nowrap px-4 md:px-8">
         <div className="flex items-center gap-5">
-          <span className="flex items-center gap-2">
+          {/* On tablets there is only room for the phone and email. */}
+          <span className="hidden items-center gap-2 lg:flex">
             <PiMapPinFill size={15} className="shrink-0 text-accent" aria-hidden="true" />
             <span>Mehtab Abbasi Road, Abbottabad</span>
           </span>

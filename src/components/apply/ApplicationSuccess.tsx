@@ -7,10 +7,12 @@ import type { Campus } from "@/lib/types";
 
 export default function ApplicationSuccess({
   reference,
+  trackable,
   studentName,
   campus,
 }: {
   reference: string;
+  trackable: boolean;
   studentName: string;
   campus?: Campus;
 }) {
@@ -61,9 +63,12 @@ export default function ApplicationSuccess({
           </p>
         </div>
       )}
-      <Button href="/" variant="secondary">
-        Back to Home
-      </Button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        {trackable && <Button href={`/track?reference=${reference}`}>Track Application</Button>}
+        <Button href="/" variant="secondary">
+          Back to Home
+        </Button>
+      </div>
     </div>
   );
 }
