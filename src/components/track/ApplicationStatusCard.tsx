@@ -41,6 +41,14 @@ export default function ApplicationStatusCard({
         <h2 className="font-heading text-3xl font-bold text-navy">{status.label}</h2>
         <GoldDivider align="left" />
         <p className="text-text-secondary">{status.message}</p>
+        {application.statusMessage && (
+          <div className="border-l-4 border-gold bg-background p-4">
+            <p className="text-sm font-semibold text-navy">Message from the campus</p>
+            <p className="mt-1 whitespace-pre-line break-words text-charcoal">
+              {application.statusMessage}
+            </p>
+          </div>
+        )}
       </div>
 
       {status.stage !== undefined && (

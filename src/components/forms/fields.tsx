@@ -9,6 +9,8 @@ const borderClass = (error?: string) =>
 
 type FieldProps = {
   name: string;
+  /** Only needed when two forms on a page share a field name. */
+  id?: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -53,7 +55,7 @@ function Messages({ name, error, hint }: { name: string; error?: string; hint?: 
 }
 
 type TextFieldProps = FieldProps & {
-  type?: "text" | "tel" | "email" | "date";
+  type?: "text" | "tel" | "email" | "date" | "password";
   inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
   autoComplete?: string;
   placeholder?: string;
@@ -64,6 +66,7 @@ type TextFieldProps = FieldProps & {
 
 export function TextField({
   name,
+  id = name,
   label,
   value,
   onChange,
@@ -76,7 +79,7 @@ export function TextField({
   ...rest
 }: TextFieldProps) {
   const shared = {
-    id: name,
+    id,
     name,
     value,
     autoComplete,
@@ -84,18 +87,18 @@ export function TextField({
       onChange(event.target.value),
     "aria-required": !optional,
     "aria-invalid": Boolean(error),
-    "aria-describedby": describedBy(name, error, hint),
+    "aria-describedby": describedBy(id, error, hint),
     className: `${CONTROL_CLASSES} ${borderClass(error)}`,
     ...rest,
   };
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm font-semibold text-navy">
+      <label htmlFor={id} className="text-sm font-semibold text-navy">
         <Label optional={optional}>{label}</Label>
       </label>
       {rows ? <textarea rows={rows} {...shared} /> : <input type={type} {...shared} />}
-      <Messages name={name} error={error} hint={hint} />
+      <Messages name={id} error={error} hint={hint} />
     </div>
   );
 }
@@ -107,6 +110,7 @@ type SelectFieldProps = FieldProps & {
 
 export function SelectField({
   name,
+  id = name,
   label,
   value,
   onChange,
@@ -120,17 +124,17 @@ export function SelectField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm font-semibold text-navy">
+      <label htmlFor={id} className="text-sm font-semibold text-navy">
         <Label optional={optional}>{label}</Label>
       </label>
       <select
-        id={name}
+        id={id}
         name={name}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-required={!optional}
         aria-invalid={Boolean(error)}
-        aria-describedby={describedBy(name, error, hint)}
+        aria-describedby={describedBy(id, error, hint)}
         className={`${CONTROL_CLASSES} ${borderClass(error)}`}
       >
         <option value="">{placeholder}</option>
@@ -151,7 +155,7 @@ export function SelectField({
           );
         })}
       </select>
-      <Messages name={name} error={error} hint={hint} />
+      <Messages name={id} error={error} hint={hint} />
     </div>
   );
 }

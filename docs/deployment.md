@@ -8,6 +8,9 @@ Stores applications for "Track My Application" and, later, the staff portal.
 3. Run `npm run db:migrate` once to create the tables, and again whenever a file is added to `db/migrations/`. Never edit a migration that has already run.
 4. Redeploy the site.
 
+### First portal account
+Run `npm run portal:create-admin -- "Full Name" name@example.com https://<site-address>` once. It prints a one-time link for choosing a password. Open it yourself and don't share it. Everyone else is added from `/portal/staff`. Running it again for the same super admin prints a new link.
+
 Until `DATABASE_URL` is set, applications are still emailed but not saved, and can't be tracked. The local site and the live one share this database, so delete test applications before launch, or make a separate Neon branch for testing.
 
 ## Email (SMTP)

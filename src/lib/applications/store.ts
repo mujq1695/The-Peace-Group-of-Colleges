@@ -1,11 +1,13 @@
 import type { PoolClient } from "pg";
-import { db } from "@/lib/db";
+import { db, transaction } from "@/lib/db";
 import {
   CANCELLABLE_STATUSES,
+  type ApplicationEvent,
   type ApplicationRecord,
   type ApplicationStatus,
   type StaffViewer,
 } from "@/lib/applications/types";
+import type { Staff } from "@/lib/portal/accounts";
 
 /**
  * Every read and write of stored applications. Staff pages must go through functions that take a
@@ -26,6 +28,7 @@ type ApplicationRow = {
   guardian: ApplicationRecord["guardian"];
   previous_education: ApplicationRecord["previousEducation"] | null;
   notes: string | null;
+  status_message: string | null;
 };
 
 const toRecord = (row: ApplicationRow): ApplicationRecord => ({
@@ -42,6 +45,7 @@ const toRecord = (row: ApplicationRow): ApplicationRecord => ({
   guardian: row.guardian,
   previousEducation: row.previous_education ?? undefined,
   notes: row.notes ?? undefined,
+  statusMessage: row.status_message ?? undefined,
 });
 
 /**
@@ -115,7 +119,7 @@ export async function cancelApplication(
   phone: string
 ): Promise<ApplicationRecord | null> {
   const { rows } = await client.query<ApplicationRow & { id: string }>(
-    `UPDATE applications SET status = 'cancelled', updated_at = now()
+    `UPDATE applications SET status = 'cancelled', status_message = NULL, updated_at = now()
      WHERE reference = $1 AND guardian_phone = $2 AND status = ANY($3)
      RETURNING *`,
     [reference, phone, CANCELLABLE_STATUSES]
@@ -129,20 +133,106 @@ export async function cancelApplication(
 }
 
 /**
- * For the staff portal, newest first: a super admin gets every campus, or one if asked for;
- * campus staff always get their own campus only, whatever they ask for.
+ * Campus staff are always held to their own campus, whatever they ask for. A super admin sees
+ * every campus, or the one asked for. IN_CAMPUS takes the result as $1; null is every campus.
  */
+function visibleCampus(viewer: StaffViewer, requested?: string): string | null {
+  if (viewer.role === "super-admin") return requested || null;
+  if (!viewer.campusSlug) throw new Error("A campus account needs a campus.");
+  return viewer.campusSlug;
+}
+const IN_CAMPUS = "($1::text IS NULL OR campus_slug = $1)";
+
+/** For the staff portal, newest first, with how many match in total. */
 export async function listApplications(
   viewer: StaffViewer,
-  { campusSlug, limit = 50, offset = 0 }: { campusSlug?: string; limit?: number; offset?: number } = {}
-): Promise<ApplicationRecord[]> {
-  const everyCampus = viewer.role === "super-admin" && !campusSlug;
-  const campus = viewer.role === "super-admin" ? campusSlug : viewer.campusSlug;
-  const { rows } = await db().query<ApplicationRow>(
-    `SELECT * FROM applications
-     WHERE ($1::boolean OR campus_slug = $2)
-     ORDER BY submitted_at DESC, id DESC LIMIT $3 OFFSET $4`,
-    [everyCampus, campus ?? null, limit, offset]
+  {
+    campusSlug,
+    status,
+    search = "",
+    limit = 25,
+    offset = 0,
+  }: {
+    campusSlug?: string;
+    status?: ApplicationStatus;
+    /** Part of a reference, a name or a phone number. */
+    search?: string;
+    limit?: number;
+    offset?: number;
+  } = {}
+): Promise<{ applications: ApplicationRecord[]; total: number }> {
+  const text = search.trim();
+  // Numbers are stored as +92..., and people type 03...
+  const digits = /^[\d\s+-]+$/.test(text) ? text.replace(/\D/g, "").replace(/^(92|0)/, "") : "";
+  const { rows } = await db().query<ApplicationRow & { total: number }>(
+    `SELECT *, count(*) OVER ()::int AS total FROM applications
+     WHERE ${IN_CAMPUS}
+       AND ($2::text IS NULL OR status = $2)
+       AND ($3 = '' OR strpos(lower(reference), lower($3)) > 0
+         OR strpos(lower(student_name), lower($3)) > 0
+         OR strpos(lower(student->>'fatherName'), lower($3)) > 0
+         OR ($4 <> '' AND strpos(guardian_phone, $4) > 0))
+     ORDER BY submitted_at DESC, id DESC LIMIT $5 OFFSET $6`,
+    [visibleCampus(viewer, campusSlug), status ?? null, text, digits, limit, offset]
   );
-  return rows.map(toRecord);
+  return { applications: rows.map(toRecord), total: rows[0]?.total ?? 0 };
+}
+
+export async function countByStatus(
+  viewer: StaffViewer,
+  campusSlug?: string
+): Promise<Partial<Record<ApplicationStatus, number>>> {
+  const { rows } = await db().query<{ status: ApplicationStatus; count: number }>(
+    `SELECT status, count(*)::int AS count FROM applications WHERE ${IN_CAMPUS} GROUP BY status`,
+    [visibleCampus(viewer, campusSlug)]
+  );
+  return Object.fromEntries(rows.map((row) => [row.status, row.count]));
+}
+
+/** One application with its history, oldest first. Null if it's another campus's. */
+export async function getApplication(
+  viewer: StaffViewer,
+  reference: string
+): Promise<{ record: ApplicationRecord; events: ApplicationEvent[] } | null> {
+  const { rows } = await db().query<ApplicationRow & { id: string }>(
+    `SELECT * FROM applications WHERE ${IN_CAMPUS} AND reference = $2`,
+    [visibleCampus(viewer), reference]
+  );
+  if (rows.length === 0) return null;
+  const events = await db().query<Omit<ApplicationEvent, "at"> & { at: Date }>(
+    `SELECT e.status, s.full_name AS "staffName", e.note, e.message, e.created_at AS at
+     FROM application_events e LEFT JOIN staff_accounts s ON s.id = e.staff_id
+     WHERE e.application_id = $1 ORDER BY e.created_at, e.id`,
+    [rows[0].id]
+  );
+  return {
+    record: toRecord(rows[0]),
+    events: events.rows.map((event) => ({ ...event, at: event.at.toISOString() })),
+  };
+}
+
+/**
+ * Records a status set by staff. `from` is the status they were looking at: returns null if it
+ * has changed since, or if the application isn't theirs.
+ */
+export async function changeStatus(
+  staff: Staff,
+  reference: string,
+  change: { from: ApplicationStatus; to: ApplicationStatus; note: string; message: string }
+): Promise<ApplicationRecord | null> {
+  return transaction(async (client) => {
+    const { rows } = await client.query<ApplicationRow & { id: string }>(
+      `UPDATE applications SET status = $4, status_message = $5, updated_at = now()
+       WHERE ${IN_CAMPUS} AND reference = $2 AND status = $3 AND status <> 'cancelled'
+       RETURNING *`,
+      [visibleCampus(staff), reference, change.from, change.to, change.message || null]
+    );
+    if (rows.length === 0) return null;
+    await client.query(
+      `INSERT INTO application_events (application_id, status, staff_id, note, message)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [rows[0].id, change.to, staff.id, change.note || null, change.message || null]
+    );
+    return toRecord(rows[0]);
+  });
 }

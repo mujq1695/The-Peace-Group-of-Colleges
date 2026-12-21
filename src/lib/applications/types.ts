@@ -24,6 +24,17 @@ export const CANCELLABLE_STATUSES: ApplicationStatus[] = [
   "accepted",
 ];
 
+/** What staff can set in the portal. */
+export const STAFF_STATUSES: ApplicationStatus[] = [
+  "under-review",
+  "assessment-scheduled",
+  "waitlisted",
+  "accepted",
+  "enrolled",
+  "rejected",
+  "cancelled",
+];
+
 /** Who is looking at applications in the portal. Everyone but a super admin has one campus. */
 export type StaffViewer =
   | { role: "super-admin" }
@@ -38,6 +49,8 @@ export type TrackedApplication = {
   className: string;
   session: string;
   submittedOn: string;
+  /** What the campus wrote with the latest status, such as a test date. */
+  statusMessage?: string;
   canCancel: boolean;
 };
 
@@ -119,4 +132,18 @@ export type ApplicationRecord = {
     address: string;
   };
   notes?: string;
+  /** What staff told the family with the latest status. */
+  statusMessage?: string;
+};
+
+/** One entry in an application's history. */
+export type ApplicationEvent = {
+  status: ApplicationStatus;
+  /** Empty when the family did it. */
+  staffName: string | null;
+  /** Internal to staff. */
+  note: string | null;
+  /** Told to the family. */
+  message: string | null;
+  at: string;
 };

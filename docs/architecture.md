@@ -7,7 +7,9 @@ Next.js (App Router, TypeScript), Tailwind CSS. Page content is static/local (mi
 ```
 src/
   app/
-    layout.tsx                 Root layout (Header, Footer, fonts, metadata)
+    layout.tsx                 Root layout (html, fonts, metadata)
+    (site)/                    The public website: every page below except portal/ and api/. Its layout adds Header and Footer (components/layout/SiteShell)
+    portal/                    Staff portal: login, applications, staff accounts, server actions. See portal-system-plan.md
     page.tsx                   Homepage
     globals.css                Design tokens + Tailwind layers
     about/page.tsx
@@ -38,6 +40,7 @@ src/
     cards/          CampusCard, AchievementCard, NewsCard, AlumniCard, LeaderCard
     forms/          ContactForm
     apply/          ApplicationForm (client; loaded via ApplicationFormLoader), StepFields, StepProgress, fields, ApplicationReview, ApplicationSuccess
+    portal/         Staff portal forms, nav and badges
     track/          TrackApplication (client), ApplicationStatusCard
     seo/            JsonLd — thin wrapper for the `<script type="application/ld+json">` pattern, reused by layout/campus/news
   data/
@@ -58,6 +61,8 @@ src/
     types.ts        Shared TS types (Campus, NewsItem, Achievement, PolicyPoint, ProcessStep, CoCurricularActivity, GalleryItem, FaqItem, SearchEntry, Nav*)
     site.ts         SITE_URL / SITE_NAME / SOCIAL_PROFILES — single source for sitemap, robots, JSON-LD, metadataBase
     applications/   types.ts (form values + stored ApplicationRecord), validation.ts (rules shared by browser and API), deliver.ts (save + email), store.ts (all application SQL), lookup.ts (track/cancel requests)
+    portal/         accounts.ts (who may manage whom), session.ts (requireStaff), password.ts, emails.ts
+    rateLimit.ts    Limits repeated attempts (tracking, sign-in, password links)
     db.ts           Postgres pool and transaction helper
 db/migrations/      SQL files, applied by `npm run db:migrate` (scripts/migrate.mjs)
 public/

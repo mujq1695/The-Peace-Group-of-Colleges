@@ -66,3 +66,10 @@ export async function sendEmail({
   // One of several addresses can be refused while the others go through.
   if (info.rejected.length > 0) console.error("Email address refused:", info.rejected);
 }
+
+/** Like `sendEmail`, but while developing without a mailbox the message is only logged. */
+export async function deliverEmail(message: EmailMessage): Promise<void> {
+  if (isEmailConfigured()) return sendEmail(message);
+  if (process.env.NODE_ENV === "production") throw new Error("SMTP_USER and SMTP_PASS are not set.");
+  console.info(`[dev] Not sent: ${message.subject}`);
+}

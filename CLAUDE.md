@@ -8,6 +8,7 @@ Institutional website for The PEACE Group of Schools & Colleges. Next.js (App Ro
 - `npm run start` — serve production build
 - `npm run lint` — ESLint
 - `npm run db:migrate` — create/update database tables (needs `DATABASE_URL`)
+- `npm run portal:create-admin` — create the first portal super admin
 
 ## Docs (read before the matching kind of work)
 - [docs/projectrequirement.md](docs/projectrequirement.md) — scope, in/out of scope, content strategy. Read once when planning a new feature.
@@ -16,7 +17,7 @@ Institutional website for The PEACE Group of Schools & Colleges. Next.js (App Ro
 - [docs/phases.md](docs/phases.md) — build checklist + open items before launch. Read at session start to pick the next task; update when done.
 - [docs/content-gap-analysis.md](docs/content-gap-analysis.md) — content/feature gaps vs. the real PEACE site and top school websites, with prioritized recommendations. Read when deciding what page/section to build next.
 - [docs/deep-content-audit.md](docs/deep-content-audit.md) — real policy content recovered from a full crawl of thepeace.edu.pk's sub-pages (fees, attendance, uniform, etc.), plus international top-university design/accessibility benchmarks. Read before editing Admissions, Fee Structure, Student Affairs, or About content.
-- [docs/portal-system-plan.md](docs/portal-system-plan.md) — Phase 2 plan: the staff/admissions portal, per-campus accounts, application workflow, SMTP/SMS/CRM integration. The application form, database and tracking page exist; staff sign-in and portal screens don't yet. Read before scoping any portal/auth/database work so nothing agreed earlier gets missed.
+- [docs/portal-system-plan.md](docs/portal-system-plan.md) — Phase 2 plan: the staff/admissions portal, per-campus accounts, application workflow, SMTP/SMS/CRM integration. The application form, database, tracking page and first version of the staff portal (`/portal`) exist. Read before scoping any portal/auth/database work so nothing agreed earlier gets missed.
 - [docs/deployment.md](docs/deployment.md) — database (Neon) and email (SMTP) setup, environment variables, Vercel steps, SMS options. Read before touching the database, email sending or deploying.
 
 ## Strict Rules

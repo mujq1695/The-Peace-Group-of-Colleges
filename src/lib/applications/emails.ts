@@ -1,17 +1,9 @@
-import {
-  ADMISSIONS_EMAIL,
-  admissionClasses,
-  examBoards,
-  genders,
-  guardianRelations,
-  intermediatePrograms,
-  optionLabel,
-  residenceOptions,
-  resultStatuses,
-} from "@/data/admissions";
+import { ADMISSIONS_EMAIL } from "@/data/admissions";
+import { applicationStatuses } from "@/data/applicationStatus";
+import { applicationSections, classLabel, formatDate } from "@/lib/applications/format";
 import { renderEmail } from "@/lib/email/template";
 import type { EmailMessage } from "@/lib/email/send";
-import { SITE_URL } from "@/lib/site";
+import { publicUrl } from "@/lib/site";
 import { localPhone } from "@/lib/applications/validation";
 import {
   CANCELLABLE_STATUSES,
@@ -19,22 +11,6 @@ import {
   type TrackedApplication,
 } from "@/lib/applications/types";
 import type { Campus } from "@/lib/types";
-
-const formatDate = (value: string) =>
-  new Date(value).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: value.includes("T") ? "Asia/Karachi" : "UTC",
-  });
-
-const classLabel = (record: ApplicationRecord) =>
-  [
-    optionLabel(admissionClasses, record.classApplied),
-    record.program && optionLabel(intermediatePrograms, record.program),
-  ]
-    .filter(Boolean)
-    .join(", ");
 
 export const toTracked = (record: ApplicationRecord): TrackedApplication => ({
   reference: record.reference,
@@ -44,18 +20,15 @@ export const toTracked = (record: ApplicationRecord): TrackedApplication => ({
   className: classLabel(record),
   session: record.session,
   submittedOn: formatDate(record.submittedAt),
+  statusMessage: record.statusMessage,
   canCancel: CANCELLABLE_STATUSES.includes(record.status),
 });
 
-/** On Vercel this is the live domain, so links work both before and after the domain is moved. */
-const trackingUrl = (reference: string) => {
-  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  return `${host ? `https://${host}` : SITE_URL}/track?reference=${reference}`;
-};
+const trackingUrl = (reference: string) => publicUrl(`/track?reference=${reference}`);
 
 /** The full application, for the chosen campus, with a copy to the head office. */
 export function campusEmail(record: ApplicationRecord, campus: Campus): EmailMessage {
-  const { student, guardian, previousEducation: previous } = record;
+  const { student, guardian } = record;
   const className = classLabel(record);
 
   return {
@@ -71,59 +44,7 @@ export function campusEmail(record: ApplicationRecord, campus: Campus): EmailMes
         `A new application has been submitted on the website for ${campus.name}. Please contact the family to arrange the next step.`,
       ],
       highlight: { label: "Reference number", value: record.reference },
-      sections: [
-        {
-          heading: "Application",
-          rows: [
-            ["Campus", campus.name],
-            ["Session", record.session],
-            ["Received", formatDate(record.submittedAt)],
-            ["Class", className],
-            ["Residence", optionLabel(residenceOptions, record.residence)],
-          ],
-        },
-        {
-          heading: "Student",
-          rows: [
-            ["Name", student.name],
-            ["Father's name", student.fatherName],
-            ["Gender", optionLabel(genders, student.gender)],
-            ["Date of birth", formatDate(student.dateOfBirth)],
-            ["B-Form / CNIC", student.cnic],
-          ],
-        },
-        {
-          heading: "Previous education",
-          rows: previous
-            ? [
-                ["School", previous.school],
-                ["Last class", optionLabel(admissionClasses, previous.classCompleted)],
-                ["Year", String(previous.year)],
-                ["Board", previous.board && optionLabel(examBoards, previous.board)],
-                ["Result", optionLabel(resultStatuses, previous.resultStatus)],
-                [
-                  "Marks",
-                  previous.marksObtained === undefined
-                    ? undefined
-                    : `${previous.marksObtained} / ${previous.marksTotal}`,
-                ],
-              ]
-            : [["School", "None, first-time admission"]],
-        },
-        {
-          heading: "Parent or guardian",
-          rows: [
-            ["Name", guardian.name],
-            ["Relation", optionLabel(guardianRelations, guardian.relation)],
-            ["Mobile", localPhone(guardian.phone)],
-            ["Other number", guardian.alternatePhone && localPhone(guardian.alternatePhone)],
-            ["Email", guardian.email],
-            ["City", guardian.city],
-            ["Address", guardian.address],
-            ["Notes", record.notes],
-          ],
-        },
-      ],
+      sections: applicationSections(record, campus.name),
       button: { label: `Call ${localPhone(guardian.phone)}`, href: `tel:${guardian.phone}` },
     }),
   };
@@ -156,6 +77,40 @@ export function cancellationEmail(record: ApplicationRecord, campus: Campus): Em
           ],
         },
       ],
+    }),
+  };
+}
+
+/** Tells the family about a status change, with the campus's own message if it wrote one. */
+export function statusEmail(record: ApplicationRecord, campus: Campus, to: string): EmailMessage {
+  const status = applicationStatuses[record.status];
+  return {
+    to,
+    replyTo: campus.contact.email,
+    subject: `Application ${record.reference}: ${status.label}`,
+    ...renderEmail({
+      eyebrow: `Admissions ${record.session}`,
+      title: status.label,
+      preview: `An update on the application for ${record.student.name}.`,
+      intro: [
+        `Dear ${record.guardian.name},`,
+        `There is an update on the application for ${record.student.name} to ${campus.name}.`,
+        status.message,
+      ],
+      quote: record.statusMessage,
+      highlight: { label: "Your reference number", value: record.reference },
+      sections: [
+        {
+          heading: "Your campus",
+          rows: [
+            ["Address", campus.contact.address],
+            ["Phone", campus.contact.phone.join("\n")],
+            ["Email", campus.contact.email],
+          ],
+        },
+      ],
+      button: { label: "Track Your Application", href: trackingUrl(record.reference) },
+      outro: [`With best wishes,\nAdmissions Office, ${campus.name}`],
     }),
   };
 }

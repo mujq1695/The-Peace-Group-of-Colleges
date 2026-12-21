@@ -1,6 +1,6 @@
 # Staff / Admissions Portal System — Future Phase Plan
 
-Status: **in progress.** The public V1 application form (`/apply`) is built (2026-12-18); it sends email and, since 2026-12-20, saves to Postgres, with a public "Track My Application" page (`/track`). Staff sign-in and the portal screens are next. See "What the form already provides" below. The rest is planning. This is Phase 2 of the project, scheduled after the current static site is finalized, committed, and pushed. Captured here so nothing discussed gets lost before we get to it. Update this doc as the plan evolves; don't let it go stale in someone's memory instead.
+Status: **in progress.** The public V1 application form (`/apply`) is built (2026-12-18); it sends email and, since 2026-12-20, saves to Postgres, with a public "Track My Application" page (`/track`). The first version of the staff portal (`/portal`) is built too; see "What the portal already does". See "What the form already provides" below. The rest is planning. This is Phase 2 of the project, scheduled after the current static site is finalized, committed, and pushed. Captured here so nothing discussed gets lost before we get to it. Update this doc as the plan evolves; don't let it go stale in someone's memory instead.
 
 ## Why this is a separate phase, not an extension
 The current site (`docs/architecture.md`) is explicitly static/backend-free — no database, no auth, no persistence. Everything below requires a real backend: a database, authentication, file storage (for document uploads), and transactional email/SMS providers. When we start this, it gets its own architecture doc rather than retrofitting the brochure site's.
@@ -35,6 +35,18 @@ The current site (`docs/architecture.md`) is explicitly static/backend-free — 
 - **When the portal changes a status**, update `applications` and add an `application_events` row in one transaction; `/track` shows it straight away. Texts for families are in `src/data/applicationStatus.ts`.
 - For now an application is saved only if the campus email is sent, because email is the only way staff hear of it. Once staff use the portal, save first and treat the email as a notification (`deliver.ts`).
 - Guardian email is optional on the form because many families don't use one; those families can only get status updates by phone/SMS/WhatsApp.
+
+## What the portal already does (built 2026-12-20)
+- **Sign in** at `/portal/login`. Sessions last 12 hours and are checked against the database on every request, so suspending someone signs them out at once. Passwords are hashed with scrypt; only hashes of session and link tokens are stored.
+- **Applications**: search, status filters, full details, call/WhatsApp/email buttons, history. Campus staff see only their campus; a super admin sees all and can filter by campus.
+- **Status changes**: an optional message to the family (emailed, and shown on `/track`) and an optional internal note. If someone else changed it first, the save is refused. A cancelled application can't be reopened.
+- **Staff accounts** at `/portal/staff`: a super admin manages everyone, a campus admin only the admissions officers of their campus. New people get an emailed link to choose a password (3 days); forgotten passwords use the same kind of link (1 hour).
+- **Editing accounts** (2026-12-21): a super admin edits anyone's name, role, campus and email; a campus admin edits the name and email of their officers. Nobody changes their own role or campus.
+- **My account** (`/portal/account`): everyone changes their own name and password. A new email is a request, approved or rejected on `/portal/staff` by whoever manages that person (their campus admin or a super admin). Super admins skip the approval.
+- **A new email always has to be confirmed** from that inbox (`/portal/confirm-email`, 3 days) before it works, and the old address is told. Only an account whose owner has not chosen a password yet changes straight away, with a new invitation.
+- **First super admin**: `npm run portal:create-admin` (see deployment.md).
+- **Code**: `src/app/portal/` (pages and `actions.ts`), `src/components/portal/`, `src/lib/portal/`. Every page and action starts with `requireStaff()`, and every query takes the signed-in account.
+- **Not built yet**: 2FA, seats per class, CSV export, reports and charts, editable email templates, document uploads, SMS/WhatsApp messages.
 
 ## Account & Credential Management (no public self-registration)
 

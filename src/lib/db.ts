@@ -10,7 +10,10 @@ export function db(): Pool {
       connectionString: process.env.DATABASE_URL,
       max: 5,
       connectionTimeoutMillis: 10_000,
-      idleTimeoutMillis: 5_000,
+      // Opening a connection to Neon from Pakistan takes seconds, so keep it while developing. The
+      // live site runs next to the database and shouldn't hold connections it isn't using.
+      idleTimeoutMillis: process.env.NODE_ENV === "production" ? 5_000 : 240_000,
+      keepAlive: true,
     });
     // Neon closes idle connections; without a listener that would crash the server.
     pool.on("error", (error) => console.error("Idle database connection lost:", error.message));

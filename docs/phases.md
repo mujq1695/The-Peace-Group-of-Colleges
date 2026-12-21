@@ -134,8 +134,13 @@ Reference: user-supplied screenshot of a Sunshine International School site (sav
 - [x] Applications saved to Postgres, one active application per student per session, with status history and per-campus access rules ready for the portal.
 - [x] **Track My Application** (`/track`): status, details, and cancelling. Linked from the top bar, footer, mobile menu, /apply, the success screen and the confirmation email.
 - [x] Responsive fixes: top bar, header (menu button below 1280px), hero contrast, footer, academics and alumni.
-- [ ] Create the Neon database, set `DATABASE_URL`, run `npm run db:migrate` (see [deployment.md](deployment.md)).
-- [ ] Next: staff sign-in and portal (see [portal-system-plan.md](portal-system-plan.md)).
+- [x] Neon database created and connected; first migration applied.
+
+## Staff portal, first version (2026-12-20)
+- [x] Sign-in, applications per campus, status changes with family emails, history, staff accounts, password links.
+- [ ] Run `npm run db:migrate` for `002_staff_portal.sql` and `003_staff_email_changes.sql` **before** deploying it, then create the first super admin (see [deployment.md](deployment.md)).
+- [x] Editing staff accounts, My Account, email change requests, logo loader, instant filters, empty states (2026-12-21).
+- [ ] Next: what is listed under "Not built yet" in [portal-system-plan.md](portal-system-plan.md).
 
 - `data/testimonials.ts` has exactly one entry (the real Chairman quote) — add real parent/student testimonials once the school has collected them; the component already supports more than one (not yet built as a carousel, since there's only one entry).
 - Consider (not yet built, flagged in `deep-content-audit.md`): a lightweight "I am a..." audience-segmented entry point on the homepage — this pattern recurred across every single international benchmark site we looked at.

@@ -70,6 +70,11 @@ Every hand-rolled inline-SVG icon in the codebase (achievement badges, nav chevr
 - Images: real PEACE photography, cropped free of poster frames and captions. `PlaceholderImage.tsx` is only for items with no real photo yet.
 - Image viewer: `components/ui/Lightbox.tsx` for any photo people may want to see whole (gallery, uniforms). Tiles that open it are buttons with a magnifier icon. Never rely on hover alone to reveal content; most visitors are on phones.
 
+## Loading and empty states
+- **Loader** (`components/ui/LogoLoader.tsx`): the badge on a white circle, beating gently, with navy rings that glow outwards and fade. Use it as the Suspense fallback for a screen and in place of a list while it reloads. Buttons keep their own "Saving..." text. It respects reduced motion. Its circles are the one exception to the no-round-shapes rule, with the icon circle below.
+- **Empty state** (`components/portal/EmptyState.tsx`): a solid navy circle with an `accent` filled icon, "No Data Found" in Playfair bold, and a sentence saying why or what to do next.
+- **Success messages** in the portal disappear after a minute or when the person types again (`useFadingState`, `usePortalForm`). Errors stay until the next try.
+
 ## Emails
 All emails use `renderEmail` in `lib/email/template.ts`: white header with the badge and wordmark, navy title band with a gold top line, white body, `navy-dark` footer with head-office contact details. Same tokens and fonts as the site, with Georgia and Arial where an email app blocks web fonts (Gmail does). Add new emails through that template, not with their own layout.
 

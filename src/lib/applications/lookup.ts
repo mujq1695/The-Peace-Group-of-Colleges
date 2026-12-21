@@ -1,26 +1,13 @@
-import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { toTracked } from "@/lib/applications/emails";
 import type { ApplicationRecord } from "@/lib/applications/types";
 import { normalizeMobile, normalizeReference } from "@/lib/applications/validation";
-import { db, isDatabaseConfigured } from "@/lib/db";
+import { isDatabaseConfigured } from "@/lib/db";
+import { isOverLimit, visitorAddress } from "@/lib/rateLimit";
 import { readFormBody } from "@/lib/readFormBody";
 
 // Generous, because many people on one mobile network can share an address.
 const MAX_LOOKUPS = 30;
-
-async function tooManyLookups(request: Request): Promise<boolean> {
-  const address = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  const key = createHash("sha256").update(`lookup:${address}`).digest("hex");
-  await db().query("DELETE FROM rate_limits WHERE resets_at < now()");
-  const { rows } = await db().query<{ hits: number }>(
-    `INSERT INTO rate_limits (key, hits, resets_at) VALUES ($1, 1, now() + interval '15 minutes')
-     ON CONFLICT (key) DO UPDATE SET hits = rate_limits.hits + 1
-     RETURNING hits`,
-    [key]
-  );
-  return rows[0].hits > MAX_LOOKUPS;
-}
 
 /**
  * Shared by tracking and cancelling: reads the reference and phone, limits guessing, and answers
@@ -42,7 +29,7 @@ export async function answerLookup(
   if (!isDatabaseConfigured()) return fail("unavailable", 503);
 
   try {
-    if (await tooManyLookups(request)) return fail("too-many", 429);
+    if (await isOverLimit(`lookup:${visitorAddress(request.headers)}`, MAX_LOOKUPS)) return fail("too-many", 429);
     const record = await action(reference, phone);
     if (!record) return fail("not-found", 404);
     return NextResponse.json({ ok: true, application: toTracked(record) });

@@ -91,3 +91,43 @@ select:focus-visible,
   outline-offset: 2px;
   border-radius: 2px;
 }
+
+/* The logo loader (components/ui/LogoLoader.tsx): the badge beats gently while three navy rings glow
+   outwards, dark near the badge, lighter further out, then gone. It appears after a moment, so quick loads
+   don't flash it. */
+.logo-loader {
+  animation: loader-appear 0.3s ease-out 0.2s backwards;
+}
+.logo-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--color-navy);
+  opacity: 0;
+  animation: loader-glow 2.4s linear infinite;
+}
+.logo-loader-ring:nth-child(2) {
+  animation-delay: -0.8s;
+}
+.logo-loader-ring:nth-child(3) {
+  animation-delay: -1.6s;
+}
+.logo-loader-badge {
+  animation: loader-beat 2.4s ease-in-out infinite;
+}
+@keyframes loader-appear {
+  from { opacity: 0; }
+}
+@keyframes loader-glow {
+  0% { transform: scale(0.85); opacity: 0.6; }
+  40% { opacity: 0.3; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes loader-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-loader-ring, .logo-loader-badge { animation: none; }
+  .logo-loader-ring { opacity: 0.12; transform: scale(1.2); }
+}
