@@ -143,23 +143,25 @@ function visibleCampus(viewer: StaffViewer, requested?: string): string | null {
 }
 const IN_CAMPUS = "($1::text IS NULL OR campus_slug = $1)";
 
+export type ApplicationFilters = {
+  campusSlug?: string;
+  status?: ApplicationStatus;
+  session?: string;
+  /** Part of a reference, a name or a phone number. */
+  search?: string;
+};
+
 /** For the staff portal, newest first, with how many match in total. */
 export async function listApplications(
   viewer: StaffViewer,
   {
     campusSlug,
     status,
+    session,
     search = "",
     limit = 25,
     offset = 0,
-  }: {
-    campusSlug?: string;
-    status?: ApplicationStatus;
-    /** Part of a reference, a name or a phone number. */
-    search?: string;
-    limit?: number;
-    offset?: number;
-  } = {}
+  }: ApplicationFilters & { limit?: number; offset?: number } = {}
 ): Promise<{ applications: ApplicationRecord[]; total: number }> {
   const text = search.trim();
   // Numbers are stored as +92..., and people type 03...
@@ -172,8 +174,17 @@ export async function listApplications(
          OR strpos(lower(student_name), lower($3)) > 0
          OR strpos(lower(student->>'fatherName'), lower($3)) > 0
          OR ($4 <> '' AND strpos(guardian_phone, $4) > 0))
-     ORDER BY submitted_at DESC, id DESC LIMIT $5 OFFSET $6`,
-    [visibleCampus(viewer, campusSlug), status ?? null, text, digits, limit, offset]
+       AND ($5::text IS NULL OR session = $5)
+     ORDER BY submitted_at DESC, id DESC LIMIT $6 OFFSET $7`,
+    [
+      visibleCampus(viewer, campusSlug),
+      status ?? null,
+      text,
+      digits,
+      session ?? null,
+      limit,
+      offset,
+    ]
   );
   return { applications: rows.map(toRecord), total: rows[0]?.total ?? 0 };
 }
@@ -235,4 +246,72 @@ export async function changeStatus(
     );
     return toRecord(rows[0]);
   });
+}
+
+type StatusCounts = Partial<Record<ApplicationStatus, number>>;
+
+export type ApplicationReport = {
+  byStatus: StatusCounts;
+  byCampus: Record<string, StatusCounts>;
+  byClass: Record<string, number>;
+  /** Days with applications, oldest first, as YYYY-MM-DD in Pakistan time. */
+  byDay: { day: string; count: number }[];
+  /** Still "submitted" after a week. */
+  overdue: number;
+};
+
+/** The numbers behind the reports page, for one session. */
+export async function reportApplications(
+  viewer: StaffViewer,
+  { campusSlug, session }: { campusSlug?: string; session: string }
+): Promise<ApplicationReport> {
+  // One query, because each trip to the database is slow from a distance. Every row belongs to one
+  // of the three groupings, and the columns of the others are null.
+  const { rows } = await db().query<{
+    campus_slug: string | null;
+    status: ApplicationStatus | null;
+    class_applied: string | null;
+    day: string | null;
+    count: number;
+    overdue: number;
+  }>(
+    `SELECT campus_slug, status, class_applied, day, count(*)::int AS count,
+       (count(*) FILTER (WHERE is_overdue))::int AS overdue
+     FROM (
+       SELECT campus_slug, status, class_applied,
+         to_char(submitted_at AT TIME ZONE 'Asia/Karachi', 'YYYY-MM-DD') AS day,
+         status = 'submitted' AND submitted_at < now() - interval '7 days' AS is_overdue
+       FROM applications WHERE ${IN_CAMPUS} AND session = $2
+     ) AS found
+     GROUP BY GROUPING SETS ((campus_slug, status), (class_applied), (day))
+     ORDER BY day`,
+    [visibleCampus(viewer, campusSlug), session]
+  );
+
+  const report: ApplicationReport = {
+    byStatus: {},
+    byCampus: {},
+    byClass: {},
+    byDay: [],
+    overdue: 0,
+  };
+  for (const row of rows) {
+    if (row.day) report.byDay.push({ day: row.day, count: row.count });
+    else if (row.class_applied) report.byClass[row.class_applied] = row.count;
+    else if (row.campus_slug && row.status) {
+      report.byStatus[row.status] = (report.byStatus[row.status] ?? 0) + row.count;
+      (report.byCampus[row.campus_slug] ??= {})[row.status] = row.count;
+      report.overdue += row.overdue;
+    }
+  }
+  return report;
+}
+
+/** Sessions that have applications the viewer may see, newest first. */
+export async function listSessions(viewer: StaffViewer): Promise<string[]> {
+  const { rows } = await db().query<{ session: string }>(
+    `SELECT DISTINCT session FROM applications WHERE ${IN_CAMPUS} ORDER BY session DESC`,
+    [visibleCampus(viewer)]
+  );
+  return rows.map((row) => row.session);
 }

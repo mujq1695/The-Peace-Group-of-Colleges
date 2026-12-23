@@ -83,7 +83,9 @@ export default function StatusForm({
         </>
       )}
       <FormMessage state={state} />
-      <Button type="submit">{pending ? "Saving..." : "Save Status"}</Button>
+      <Button type="submit" loading={pending} loadingLabel="Saving...">
+        Save Status
+      </Button>
     </form>
   );
 }

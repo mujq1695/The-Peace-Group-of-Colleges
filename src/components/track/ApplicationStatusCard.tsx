@@ -2,12 +2,13 @@ import { useState, type ReactNode } from "react";
 import { PiCheckBold } from "react-icons/pi";
 import Button from "@/components/ui/Button";
 import GoldDivider from "@/components/ui/GoldDivider";
+import PendingButton from "@/components/ui/PendingButton";
 import { APPLICATION_STAGES, applicationStatuses } from "@/data/applicationStatus";
 import { campuses } from "@/data/campuses";
 import type { TrackedApplication } from "@/lib/applications/types";
 
 const SECONDARY_BUTTON =
-  "rounded-md border border-navy px-6 py-3 font-semibold text-navy transition-colors hover:bg-navy hover:text-white";
+  "rounded-md border border-navy px-6 py-3 font-semibold text-navy transition-colors hover:bg-navy hover:text-white disabled:cursor-not-allowed disabled:border-border disabled:bg-transparent disabled:text-text-secondary";
 
 export default function ApplicationStatusCard({
   application,
@@ -116,14 +117,14 @@ export default function ApplicationStatusCard({
             be undone, but you can apply again.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <button
-              type="button"
+            <PendingButton
               onClick={onCancel}
-              disabled={busy}
-              className="rounded-md bg-red px-6 py-3 font-semibold text-white"
+              loading={busy}
+              loadingLabel="Cancelling..."
+              className="rounded-md bg-red px-6 py-3 font-semibold text-white disabled:bg-border disabled:text-text-secondary"
             >
-              {busy ? "Cancelling..." : "Yes, Cancel It"}
-            </button>
+              Yes, Cancel It
+            </PendingButton>
             <button
               type="button"
               autoFocus

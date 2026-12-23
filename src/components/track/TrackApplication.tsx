@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import { ADMISSIONS_PHONE } from "@/data/admissions";
 import type { TrackedApplication } from "@/lib/applications/types";
 import { normalizeMobile, normalizeReference } from "@/lib/applications/validation";
+import { jsonPost, useRequest } from "@/lib/useRequest";
 
 const MESSAGES: Record<string, string> = {
   "not-found":
@@ -25,6 +26,7 @@ export default function TrackApplication() {
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   const [application, setApplication] = useState<TrackedApplication | null>(null);
+  const request = useRequest();
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,18 +38,21 @@ export default function TrackApplication() {
     setBusy(true);
     setFailure("");
     try {
-      const response = await fetch(`/api/applications/${action}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reference, phone }),
-      });
-      const result = await response.json();
+      const result = await request(
+        `/api/applications/${action}`,
+        jsonPost({ reference, phone }),
+        (response) => response.json()
+      );
       if (result.application) setApplication(result.application);
-      else if (action === "cancel")
+      else if (action === "cancel" && result.error !== "too-many")
         setFailure("The application could not be cancelled. Please call the campus.");
       else setFailure(MESSAGES[result.error] ?? UNAVAILABLE);
     } catch {
-      setFailure(UNAVAILABLE);
+      setFailure(
+        action === "cancel"
+          ? "We couldn't confirm the application was cancelled. Check its status again in a minute, or call the campus."
+          : UNAVAILABLE
+      );
     } finally {
       setBusy(false);
     }
@@ -130,7 +135,9 @@ export default function TrackApplication() {
         maxLength={30}
       />
       {alert}
-      <Button type="submit">{busy ? "Checking..." : "Check Status"}</Button>
+      <Button type="submit" loading={busy} loadingLabel="Checking...">
+        Check Status
+      </Button>
       <p className="text-sm text-text-secondary">
         Lost your reference number? Call the campus you applied to and they will find it for you.
       </p>

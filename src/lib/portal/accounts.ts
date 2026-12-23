@@ -23,6 +23,8 @@ export const hashToken = (token: string) => createHash("sha256").update(token).d
 
 /** Super admins manage everyone; campus admins manage the admissions officers of their campus. */
 export const canManageStaff = (viewer: StaffViewer) => viewer.role !== "admissions-officer";
+/** A file of children's details leaves the portal's control, so only admins can download one. */
+export const canExport = (viewer: StaffViewer) => viewer.role !== "admissions-officer";
 // Expects the values of `manageScope` as $1 and $2.
 export const MANAGEABLE = `($1 = 'super-admin'
   OR ($1 = 'campus-admin' AND role = 'admissions-officer' AND campus_slug = $2::text))`;

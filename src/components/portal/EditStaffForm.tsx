@@ -81,7 +81,9 @@ export default function EditStaffForm({
       </div>
       <FormMessage state={state} />
       <div className="flex flex-wrap items-center gap-5">
-        <Button type="submit">{pending ? "Saving..." : "Save Changes"}</Button>
+        <Button type="submit" loading={pending} loadingLabel="Saving...">
+          Save Changes
+        </Button>
         <button
           type="button"
           onClick={onClose}

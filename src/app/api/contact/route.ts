@@ -4,8 +4,12 @@ import { EMAIL_PATTERN, localPhone, normalizePhone } from "@/lib/applications/va
 import { readContactValues, validateContact } from "@/lib/contact/validation";
 import { isEmailConfigured, sendEmail } from "@/lib/email/send";
 import { renderEmail } from "@/lib/email/template";
+import { isFlooding, tooManyRequests } from "@/lib/rateLimit";
 import { readFormBody } from "@/lib/readFormBody";
 import { CONTACT_EMAIL } from "@/lib/site";
+
+/** Per visitor in 15 minutes. */
+const MAX_MESSAGES = 10;
 
 export async function POST(request: Request) {
   const result = await readFormBody(request);
@@ -16,6 +20,8 @@ export async function POST(request: Request) {
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ ok: false, errors }, { status: 422 });
   }
+
+  if (await isFlooding("contact", request.headers, MAX_MESSAGES)) return tooManyRequests();
 
   if (!isEmailConfigured() && process.env.NODE_ENV !== "production") {
     console.info("[dev] Contact message (not sent)");

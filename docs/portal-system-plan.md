@@ -44,9 +44,12 @@ The current site (`docs/architecture.md`) is explicitly static/backend-free — 
 - **Editing accounts** (2026-12-21): a super admin edits anyone's name, role, campus and email; a campus admin edits the name and email of their officers. Nobody changes their own role or campus.
 - **My account** (`/portal/account`): everyone changes their own name and password. A new email is a request, approved or rejected on `/portal/staff` by whoever manages that person (their campus admin or a super admin). Super admins skip the approval.
 - **A new email always has to be confirmed** from that inbox (`/portal/confirm-email`, 3 days) before it works, and the old address is told. Only an account whose owner has not chosen a password yet changes straight away, with a new invitation.
+- **Reports** (`/portal/reports`, 2026-12-21): totals, applications over time, by status, by class and, for a super admin, by campus. For one session; campus staff see only their campus.
+- **Excel and CSV download** on the applications list and the reports page (`/portal/export`): every detail of the applications that match the filters, up to 5,000. Only super admins and campus admins, because the file holds children's details. Text that looks like a formula can't run.
+- **Limits** per 15 minutes: 30 applications and 10 contact messages per visitor, 150 status changes, 40 staff emails and 20 downloads per staff member. The two public forms keep working if the count can't be read.
 - **First super admin**: `npm run portal:create-admin` (see deployment.md).
 - **Code**: `src/app/portal/` (pages and `actions.ts`), `src/components/portal/`, `src/lib/portal/`. Every page and action starts with `requireStaff()`, and every query takes the signed-in account.
-- **Not built yet**: 2FA, seats per class, CSV export, reports and charts, editable email templates, document uploads, SMS/WhatsApp messages.
+- **Not built yet**: 2FA, seats per class, editable email templates, document uploads, SMS/WhatsApp messages.
 
 ## Account & Credential Management (no public self-registration)
 

@@ -11,6 +11,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import FilterSelect, { FILTER_CONTROL } from "@/components/portal/FilterSelect";
 import Button from "@/components/ui/Button";
 import LogoLoader from "@/components/ui/LogoLoader";
 
@@ -39,9 +40,6 @@ export function ListLink({
   }
   return <Link href={href} onClick={handleClick} {...props} />;
 }
-
-const CONTROL =
-  "w-full rounded-md border border-text-secondary/50 bg-white px-4 py-2.5 text-base font-normal text-charcoal hover:border-navy";
 
 /**
  * Search, campus and status filters around the list. The chosen filter lights up on the click and
@@ -99,28 +97,25 @@ export default function ApplicationBrowser({
             defaultValue={search}
             maxLength={80}
             placeholder="Name, reference or mobile number"
-            className={CONTROL}
+            className={FILTER_CONTROL}
           />
         </label>
         {campuses && (
-          <label className="flex flex-col gap-1.5 text-sm font-semibold text-navy sm:w-72">
-            Campus
-            <select
-              name="campus"
-              defaultValue={campusSlug}
-              onChange={(event) => submit(event.currentTarget.form!)}
-              className={CONTROL}
-            >
-              <option value="">All campuses</option>
-              {campuses.map((campus) => (
-                <option key={campus.slug} value={campus.slug}>
-                  {campus.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <FilterSelect
+            label="Campus"
+            name="campus"
+            defaultValue={campusSlug}
+            options={[
+              { value: "", label: "All campuses" },
+              ...campuses.map(({ slug, name }) => ({ value: slug, label: name })),
+            ]}
+            onChange={submit}
+            className="sm:w-72"
+          />
         )}
-        <Button type="submit">Search</Button>
+        <Button type="submit" loading={pending} loadingLabel="Searching...">
+          Search
+        </Button>
       </form>
 
       <nav aria-label="Filter by status" className="flex flex-wrap gap-2 text-sm">

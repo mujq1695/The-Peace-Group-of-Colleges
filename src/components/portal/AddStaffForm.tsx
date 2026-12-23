@@ -52,7 +52,9 @@ export default function AddStaffForm({ campusName }: { campusName: string | null
         </p>
       )}
       <FormMessage state={state} />
-      <Button type="submit">{pending ? "Sending..." : "Create and Send Link"}</Button>
+      <Button type="submit" loading={pending} loadingLabel="Sending...">
+        Create and Send Link
+      </Button>
     </form>
   );
 }

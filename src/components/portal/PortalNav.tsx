@@ -2,13 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useFormStatus } from "react-dom";
 import { signOut } from "@/app/portal/actions";
+import PendingButton from "@/components/ui/PendingButton";
+
+function SignOutButton() {
+  return (
+    <PendingButton
+      type="submit"
+      loading={useFormStatus().pending}
+      loadingLabel="Signing out..."
+      className="font-semibold underline underline-offset-4 hover:text-accent disabled:text-white/70"
+    >
+      Sign out
+    </PendingButton>
+  );
+}
 
 export default function PortalNav({ name, showStaff }: { name: string; showStaff: boolean }) {
   const pathname = usePathname();
   const onStaff = pathname.startsWith("/portal/staff");
   const onAccount = pathname.startsWith("/portal/account");
-  const onApplications = !onStaff && !onAccount;
+  const onReports = pathname.startsWith("/portal/reports");
+  const onApplications = !onStaff && !onAccount && !onReports;
   const linkClass = (active: boolean) =>
     `border-b-2 py-1 font-semibold hover:text-accent ${active ? "border-accent" : "border-transparent"}`;
 
@@ -21,6 +37,13 @@ export default function PortalNav({ name, showStaff }: { name: string; showStaff
           className={linkClass(onApplications)}
         >
           Applications
+        </Link>
+        <Link
+          href="/portal/reports"
+          aria-current={onReports ? "page" : undefined}
+          className={linkClass(onReports)}
+        >
+          Reports
         </Link>
         {showStaff && (
           <Link
@@ -42,9 +65,7 @@ export default function PortalNav({ name, showStaff }: { name: string; showStaff
           {name}
         </Link>
         <form action={signOut}>
-          <button type="submit" className="font-semibold underline underline-offset-4 hover:text-accent">
-            Sign out
-          </button>
+          <SignOutButton />
         </form>
       </div>
     </div>

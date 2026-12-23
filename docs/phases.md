@@ -138,8 +138,9 @@ Reference: user-supplied screenshot of a Sunshine International School site (sav
 
 ## Staff portal, first version (2026-12-20)
 - [x] Sign-in, applications per campus, status changes with family emails, history, staff accounts, password links.
-- [ ] Run `npm run db:migrate` for `002_staff_portal.sql` and `003_staff_email_changes.sql` **before** deploying it, then create the first super admin (see [deployment.md](deployment.md)).
+- [x] Migrations 002 and 003 applied, first super admin created, live on Vercel.
 - [x] Editing staff accounts, My Account, email change requests, logo loader, instant filters, empty states (2026-12-21).
+- [x] Reports and charts, Excel/CSV download, limits on every form and staff action, request time limits, busy buttons with a spinner (2026-12-21).
 - [ ] Next: what is listed under "Not built yet" in [portal-system-plan.md](portal-system-plan.md).
 
 - `data/testimonials.ts` has exactly one entry (the real Chairman quote) — add real parent/student testimonials once the school has collected them; the component already supports more than one (not yet built as a carousel, since there's only one entry).

@@ -127,7 +127,16 @@ select:focus-visible,
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.06); }
 }
+/* Inside a busy button (components/ui/Spinner.tsx). Slowed, not stopped, for reduced motion: a still ring
+   would look like the button had frozen. */
+.spinner {
+  animation: spinner-turn 0.7s linear infinite;
+}
+@keyframes spinner-turn {
+  to { transform: rotate(360deg); }
+}
 @media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 3s; }
   .logo-loader-ring, .logo-loader-badge { animation: none; }
   .logo-loader-ring { opacity: 0.12; transform: scale(1.2); }
 }

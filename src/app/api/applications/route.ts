@@ -7,7 +7,11 @@ import {
   readApplicationValues,
   validateApplication,
 } from "@/lib/applications/validation";
+import { isFlooding, tooManyRequests } from "@/lib/rateLimit";
 import { readFormBody } from "@/lib/readFormBody";
+
+// Per visitor in 15 minutes. Generous, because a school office or a computer lab shares one address.
+const MAX_APPLICATIONS = 30;
 
 // No 0/O, 1/I/L: references get read out over the phone.
 const REFERENCE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -30,6 +34,8 @@ export async function POST(request: Request) {
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ ok: false, errors }, { status: 422 });
   }
+
+  if (await isFlooding("apply", request.headers, MAX_APPLICATIONS)) return tooManyRequests();
 
   const record = buildApplicationRecord(values, {
     reference: createReference(),

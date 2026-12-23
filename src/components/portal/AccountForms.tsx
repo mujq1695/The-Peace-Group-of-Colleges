@@ -40,7 +40,9 @@ function AccountForm({
         <>
           <FormMessage state={state} />
           {children(state)}
-          <Button type="submit">{pending ? "Please wait..." : button}</Button>
+          <Button type="submit" loading={pending}>
+            {button}
+          </Button>
         </>
       )}
       {footer}

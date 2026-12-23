@@ -11,6 +11,12 @@ import {
 import type { ApplicationRecord } from "@/lib/applications/types";
 import { localPhone } from "@/lib/applications/validation";
 
+const PAKISTAN_OFFSET_MS = 5 * 60 * 60 * 1000;
+
+/** The calendar day in Pakistan at that moment, as YYYY-MM-DD. */
+export const pakistanDay = (time: string | Date) =>
+  new Date(new Date(time).getTime() + PAKISTAN_OFFSET_MS).toISOString().slice(0, 10);
+
 export const formatDate = (value: string) =>
   new Date(value).toLocaleDateString("en-GB", {
     day: "numeric",

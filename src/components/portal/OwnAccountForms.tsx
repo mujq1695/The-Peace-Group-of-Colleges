@@ -38,8 +38,8 @@ function Card({
       <h2 className="font-heading text-xl font-bold text-navy">{title}</h2>
       {children}
       <FormMessage state={state} />
-      <Button type="submit" className="self-start">
-        {pending ? "Saving..." : button}
+      <Button type="submit" loading={pending} loadingLabel="Saving..." className="self-start">
+        {button}
       </Button>
     </form>
   );

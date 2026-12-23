@@ -52,7 +52,7 @@ Without `SMTP_USER` and `SMTP_PASS`, `npm run dev` accepts forms but sends nothi
 5. At launch: remove `EMAIL_TEST_TO` from Production, redeploy, then add `thepeace.edu.pk` under Settings → Domains. At HosterPK change **only** the web records (A / `www`) to what Vercel shows. Leave the MX and TXT records alone, or the school's email stops working. The old site goes offline at that point, so keep a backup.
 
 - Plan: Vercel's free Hobby plan is for personal, non-commercial use. A fee-charging school probably counts as commercial and needs Pro; ask Vercel if unsure.
-- Spam: the forms have a hidden trap field. If spam still gets through, add a rate-limit rule for `/api/*` in Vercel's Firewall.
+- Spam: the forms have a hidden trap field and a limit per visitor. If spam still gets through, add a rate-limit rule for `/api/*` in Vercel's Firewall.
 
 ## SMS (not built yet)
 There is no truly free SMS service that reaches Pakistani numbers. Options:

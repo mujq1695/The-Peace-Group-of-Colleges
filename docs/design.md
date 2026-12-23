@@ -71,7 +71,9 @@ Every hand-rolled inline-SVG icon in the codebase (achievement badges, nav chevr
 - Image viewer: `components/ui/Lightbox.tsx` for any photo people may want to see whole (gallery, uniforms). Tiles that open it are buttons with a magnifier icon. Never rely on hover alone to reveal content; most visitors are on phones.
 
 ## Loading and empty states
-- **Loader** (`components/ui/LogoLoader.tsx`): the badge on a white circle, beating gently, with navy rings that glow outwards and fade. Use it as the Suspense fallback for a screen and in place of a list while it reloads. Buttons keep their own "Saving..." text. It respects reduced motion. Its circles are the one exception to the no-round-shapes rule, with the icon circle below.
+- **Loader** (`components/ui/LogoLoader.tsx`): the badge on a white circle, beating gently, with navy rings that glow outwards and fade. Use it as the Suspense fallback for a screen and in place of a list while it reloads. Buttons use the spinner below instead. It respects reduced motion. Its circles are the one exception to the no-round-shapes rule, with the icon circle below.
+- **Busy buttons**: while a click is being handled the button is disabled, turns grey (`border` fill, `text-secondary` text) and shows a small ring before its text ("Saving..."). Use `loading` and `loadingLabel` on `Button`, or `components/ui/PendingButton.tsx` for buttons with their own style. Never write this by hand. Every button that sends something must use it.
+- **Charts** (`components/portal/BarChart.tsx`, `TrendChart.tsx`, inside `ChartCard.tsx`): one series in solid `navy`, `navy-dark` on hover, thin bars with rounded ends, hairline `border` gridlines, text in the text colours. Every chart has "Show as a table" with the same numbers. No pies, gradients or colour-per-bar.
 - **Empty state** (`components/portal/EmptyState.tsx`): a solid navy circle with an `accent` filled icon, "No Data Found" in Playfair bold, and a sentence saying why or what to do next.
 - **Success messages** in the portal disappear after a minute or when the person types again (`useFadingState`, `usePortalForm`). Errors stay until the next try.
 

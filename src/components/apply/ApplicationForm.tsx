@@ -30,10 +30,14 @@ import {
   readApplicationValues,
   validateApplication,
 } from "@/lib/applications/validation";
+import { jsonPost, useRequest } from "@/lib/useRequest";
 
 // Kept in sessionStorage so a refresh doesn't lose the form, and gone once the tab is closed:
 // these are children's details, and phones and computers are often shared.
 const DRAFT_KEY = "peace-application-draft";
+
+// Longer than usual: the server also emails the campus and the family before it answers.
+const SUBMIT_SECONDS = 45;
 
 const STEPS = [
   {
@@ -116,6 +120,7 @@ export default function ApplicationForm() {
   const [submitted, setSubmitted] = useState<{ reference: string; trackable: boolean } | null>(
     null
   );
+  const request = useRequest();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
   const shownStep = useRef(step);
@@ -173,16 +178,20 @@ export default function ApplicationForm() {
 
     setSubmitting(true);
     try {
-      const response = await fetch("/api/applications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, website: honeypotRef.current?.value }),
-      });
-      const result = await response.json();
-      if (response.ok && result.reference) setSubmitted(result);
+      const result = await request(
+        "/api/applications",
+        jsonPost({ ...values, website: honeypotRef.current?.value }),
+        (response) => response.json(),
+        SUBMIT_SECONDS
+      );
+      if (result.ok && result.reference) setSubmitted(result);
       else if (result.error === "duplicate")
         setSubmitError(duplicateMessage(result.campusSlug, result.status));
       else if (result.errors) showErrors(result.errors);
+      else if (result.error === "too-many")
+        setSubmitError(
+          "Too many applications were sent from this connection. Your answers are still here, so please wait 15 minutes and try again."
+        );
       else throw new Error(result.error);
     } catch {
       const campus = campuses.find((item) => item.slug === values.campusSlug);
@@ -250,13 +259,18 @@ export default function ApplicationForm() {
               type="button"
               onClick={() => goTo(step - 1)}
               disabled={submitting}
-              className="rounded-md border border-navy px-6 py-3 font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+              className="rounded-md border border-navy px-6 py-3 font-semibold text-navy transition-colors hover:bg-navy hover:text-white disabled:cursor-not-allowed disabled:border-border disabled:bg-transparent disabled:text-text-secondary"
             >
               Back
             </button>
           )}
-          <Button type="submit" className="sm:ml-auto">
-            {step < LAST_STEP ? "Continue" : submitting ? "Submitting..." : "Submit Application"}
+          <Button
+            type="submit"
+            loading={submitting}
+            loadingLabel="Submitting..."
+            className="sm:ml-auto"
+          >
+            {step < LAST_STEP ? "Continue" : "Submit Application"}
           </Button>
         </div>
       </form>

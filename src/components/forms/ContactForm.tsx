@@ -5,6 +5,7 @@ import Button from "@/components/ui/Button";
 import { SelectField, TextField } from "@/components/forms/fields";
 import { campuses } from "@/data/campuses";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { jsonPost, useRequest } from "@/lib/useRequest";
 import {
   CONTACT_FIELDS,
   CONTACT_LIMITS,
@@ -14,7 +15,7 @@ import {
   type ContactField,
 } from "@/lib/contact/validation";
 
-type Status = "idle" | "submitting" | "success" | "error";
+type Status = "idle" | "submitting" | "success" | "error" | "too-many";
 
 const CAMPUS_OPTIONS = campuses.map(({ slug, name }) => ({ value: slug, label: name }));
 
@@ -22,6 +23,7 @@ export default function ContactForm() {
   const [values, setValues] = useState(EMPTY_CONTACT);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<Status>("idle");
+  const request = useRequest();
 
   const field = (name: ContactField) => ({
     name,
@@ -49,16 +51,15 @@ export default function ContactForm() {
 
     setStatus("submitting");
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, website }),
-      });
-      if (response.status === 422) {
+      const result = await request("/api/contact", jsonPost({ ...values, website }), (response) =>
+        response.json()
+      );
+      if (result.errors) {
         setStatus("idle");
-        return showErrors((await response.json()).errors);
+        return showErrors(result.errors);
       }
-      if (!response.ok) throw new Error("Request failed");
+      if (result.error === "too-many") return setStatus("too-many");
+      if (!result.ok) throw new Error(result.error);
       setValues(EMPTY_CONTACT);
       setStatus("success");
     } catch {
@@ -122,14 +123,21 @@ export default function ContactForm() {
         <input type="text" name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
-      {status === "error" && (
+      {(status === "error" || status === "too-many") && (
         <p role="alert" className="text-sm font-medium text-red">
-          Your message could not be sent. Please try again, or write to {CONTACT_EMAIL}.
+          {status === "too-many"
+            ? "Too many messages were sent from this connection. Please wait 15 minutes and try again."
+            : `Your message could not be sent. Please try again, or write to ${CONTACT_EMAIL}.`}
         </p>
       )}
 
-      <Button type="submit" className="self-start">
-        {status === "submitting" ? "Sending..." : "Send Message"}
+      <Button
+        type="submit"
+        loading={status === "submitting"}
+        loadingLabel="Sending..."
+        className="self-start"
+      >
+        Send Message
       </Button>
     </form>
   );

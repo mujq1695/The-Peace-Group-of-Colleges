@@ -60,9 +60,10 @@ src/
   lib/
     types.ts        Shared TS types (Campus, NewsItem, Achievement, PolicyPoint, ProcessStep, CoCurricularActivity, GalleryItem, FaqItem, SearchEntry, Nav*)
     site.ts         SITE_URL / SITE_NAME / SOCIAL_PROFILES — single source for sitemap, robots, JSON-LD, metadataBase
-    applications/   types.ts (form values + stored ApplicationRecord), validation.ts (rules shared by browser and API), deliver.ts (save + email), store.ts (all application SQL), lookup.ts (track/cancel requests)
+    applications/   types.ts (form values + stored ApplicationRecord), validation.ts (rules shared by browser and API), deliver.ts (save + email), store.ts (all application SQL), lookup.ts (track/cancel requests), filters.ts (list filters in web addresses), trend.ts (days/weeks/months for the report chart), export.ts (Excel and CSV columns)
     portal/         accounts.ts (who may manage whom), session.ts (requireStaff), password.ts, emails.ts
-    rateLimit.ts    Limits repeated attempts (tracking, sign-in, password links)
+    rateLimit.ts    Limits repeated requests (public forms, tracking, sign-in, password links, staff changes, exports)
+    useRequest.ts   Browser requests with a time limit, dropped when the person leaves the page. Use it instead of fetch in components
     db.ts           Postgres pool and transaction helper
 db/migrations/      SQL files, applied by `npm run db:migrate` (scripts/migrate.mjs)
 public/

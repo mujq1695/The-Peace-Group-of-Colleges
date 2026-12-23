@@ -54,6 +54,11 @@ import { isOverLimit, visitorAddress } from "@/lib/rateLimit";
 export type FormState = { error?: string; notice?: string; email?: string };
 
 const TOO_MANY = "Too many attempts. Please wait 15 minutes and try again.";
+const SLOW_DOWN = "That's a lot of changes in a short time. Please wait 15 minutes and try again.";
+// Per person in 15 minutes: far more than real work needs, but enough to stop a script or a
+// stolen session from emailing hundreds of families or strangers.
+const MAX_STATUS_CHANGES = 150;
+const MAX_STAFF_EMAILS = 40;
 const EMAIL_TAKEN = "An account with that email already exists.";
 const isId = (value: unknown): value is string => /^\d{1,18}$/.test(String(value));
 const isUniqueViolation = (error: unknown) =>
@@ -158,6 +163,7 @@ export async function updateStatus(
   const staff = await requireStaff();
   const to = STAFF_STATUSES.find((status) => status === form.get("status"));
   if (!to) return { error: "Choose a status." };
+  if (await isOverLimit(`status:${staff.id}`, MAX_STATUS_CHANGES)) return { error: SLOW_DOWN };
 
   let record;
   try {
@@ -211,6 +217,7 @@ export async function addStaff(form: FormData): Promise<FormState> {
   if (badName) return { error: badName };
   if (!EMAIL_PATTERN.test(email)) return { error: "Check the email address." };
   if (problem) return { error: problem };
+  if (await isOverLimit(`staff-email:${viewer.id}`, MAX_STAFF_EMAILS)) return { error: SLOW_DOWN };
 
   try {
     // Saved only if the invitation goes out, so nobody is left with an account they can't open.
@@ -240,6 +247,7 @@ export async function sendPasswordLink(id: string): Promise<FormState> {
   const viewer = await requireStaff();
   const account = isId(id) ? await findManageableStaff(viewer, id) : null;
   if (!account) return { error: "You can't change that account." };
+  if (await isOverLimit(`staff-email:${viewer.id}`, MAX_STAFF_EMAILS)) return { error: SLOW_DOWN };
   try {
     const hours = account.hasPassword ? RESET_HOURS : INVITE_HOURS;
     const token = await createPasswordLink(db(), account.id, hours);
@@ -272,6 +280,8 @@ export async function editStaff(id: string, form: FormData): Promise<FormState> 
   if (position.problem) return { error: position.problem };
   const newEmail = email !== account.email;
   if (newEmail && (await isEmailTaken(email))) return { error: EMAIL_TAKEN };
+  if (newEmail && (await isOverLimit(`staff-email:${viewer.id}`, MAX_STAFF_EMAILS)))
+    return { error: SLOW_DOWN };
 
   try {
     await transaction(async (client) => {

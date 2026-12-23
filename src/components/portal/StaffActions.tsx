@@ -4,8 +4,9 @@ import { useState, useTransition } from "react";
 import { changeStaffAccess, sendPasswordLink, type FormState } from "@/app/portal/actions";
 import EditStaffForm, { type EditableStaff } from "@/components/portal/EditStaffForm";
 import { useFadingState } from "@/components/portal/useFadingState";
+import PendingButton from "@/components/ui/PendingButton";
 
-const ACTION = "font-semibold underline underline-offset-4 disabled:opacity-60";
+const ACTION = "font-semibold underline underline-offset-4 disabled:text-text-secondary disabled:no-underline";
 
 export default function StaffActions({
   account,
@@ -19,9 +20,12 @@ export default function StaffActions({
   const [editing, setEditing] = useState(false);
   const [result, setResult] = useState<FormState>({});
   const [pending, startTransition] = useTransition();
+  const [clicked, setClicked] = useState<"link" | "access">("link");
   const state = useFadingState(result);
 
-  const run = (action: () => Promise<FormState>) =>
+  const run = (button: typeof clicked, action: () => Promise<FormState>) => {
+    if (pending) return;
+    setClicked(button);
     startTransition(async () => {
       try {
         setResult(await action());
@@ -29,6 +33,7 @@ export default function StaffActions({
         setResult({ error: "That didn't work. Please try again." });
       }
     });
+  };
 
   return (
     <>
@@ -44,35 +49,37 @@ export default function StaffActions({
               >
                 Edit
               </button>
-              <button
-                type="button"
+              <PendingButton
+                loading={pending && clicked === "link"}
+                loadingLabel="Sending..."
                 disabled={pending}
-                onClick={() => run(() => sendPasswordLink(account.id))}
+                onClick={() => run("link", () => sendPasswordLink(account.id))}
                 className={`${ACTION} text-navy`}
               >
                 Send password link
-              </button>
+              </PendingButton>
             </>
           )}
-          <button
-            type="button"
+          <PendingButton
+            loading={pending && clicked === "access"}
+            loadingLabel={isActive ? "Suspending..." : "Restoring..."}
             disabled={pending}
             onClick={() => {
               const question = `Suspend ${account.name}? They will be signed out at once.`;
               if (isActive && !window.confirm(question)) return;
               setEditing(false);
-              run(() => changeStaffAccess(account.id, !isActive));
+              run("access", () => changeStaffAccess(account.id, !isActive));
             }}
             className={`${ACTION} ${isActive ? "text-red" : "text-navy"}`}
           >
             {isActive ? "Suspend" : "Restore"}
-          </button>
+          </PendingButton>
         </div>
         <p
           role="status"
           className={`empty:hidden md:max-w-64 ${state.error ? "text-red" : "text-text-secondary"}`}
         >
-          {pending ? "Please wait..." : (state.error ?? state.notice)}
+          {!pending && (state.error ?? state.notice)}
         </p>
       </div>
       {editing && (

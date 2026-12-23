@@ -3,7 +3,7 @@ import { toTracked } from "@/lib/applications/emails";
 import type { ApplicationRecord } from "@/lib/applications/types";
 import { normalizeMobile, normalizeReference } from "@/lib/applications/validation";
 import { isDatabaseConfigured } from "@/lib/db";
-import { isOverLimit, visitorAddress } from "@/lib/rateLimit";
+import { isOverLimit, tooManyRequests, visitorAddress } from "@/lib/rateLimit";
 import { readFormBody } from "@/lib/readFormBody";
 
 // Generous, because many people on one mobile network can share an address.
@@ -29,7 +29,8 @@ export async function answerLookup(
   if (!isDatabaseConfigured()) return fail("unavailable", 503);
 
   try {
-    if (await isOverLimit(`lookup:${visitorAddress(request.headers)}`, MAX_LOOKUPS)) return fail("too-many", 429);
+    if (await isOverLimit(`lookup:${visitorAddress(request.headers)}`, MAX_LOOKUPS))
+      return tooManyRequests();
     const record = await action(reference, phone);
     if (!record) return fail("not-found", 404);
     return NextResponse.json({ ok: true, application: toTracked(record) });
