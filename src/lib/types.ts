@@ -150,3 +150,62 @@ export type NavItem = {
   /** Show each child's description line (non-campus dropdowns). Default false. */
   showDescription?: boolean;
 };
+
+/** The photo beside an inner page's title (components/ui/PageHero.tsx). */
+export type HeroPhoto = Photo & {
+  /** CSS object-position, to keep faces in frame when the photo is cropped. Default "center". */
+  position?: string;
+};
+
+/** One message in the scrolling announcement bar. */
+export type Announcement = {
+  text: string;
+  /** Optional link: a page on this site ("/apply") or a full address. */
+  href?: string;
+};
+
+/** The notice that opens once when someone first visits the site. */
+export type Notice = {
+  /** Change this whenever the notice changes, so visitors who closed the old one see the new one. */
+  id: string;
+  active: boolean;
+  title: string;
+  body: string;
+  image?: Photo;
+  action?: { label: string; href: string };
+};
+
+export type CoCurricularCategory =
+  | "Sports"
+  | "Competitions & Olympiads"
+  | "Debates & Speech"
+  | "Events & Festivals";
+
+export type AchievementLevel = "International" | "National" | "District" | "Inter-campus";
+
+/** A win outside board exams: sports, olympiads, speeches, festivals (data/coCurricular.ts). */
+export type CoCurricularAchievement = {
+  id: string;
+  title: string;
+  category: CoCurricularCategory;
+  level?: AchievementLevel;
+  /** Only when known; never guessed. */
+  year?: string;
+  /** e.g. "Winners", "Gold Medal", "1st Position". Only when known. */
+  result?: string;
+  campus?: string;
+  summary: string;
+  photo: HeroPhoto;
+  /** Shown on the home page (first three). */
+  featured?: boolean;
+};
+
+/** One figure in the achievements "Wall of Fame" band (data/achievementHighlights.ts). */
+export type AchievementHighlight = {
+  icon: "trophy" | "crown" | "globe" | "medal";
+  value: string;
+  label: string;
+  detail: string;
+  /** Section of /achievements it leads to. */
+  href: string;
+};

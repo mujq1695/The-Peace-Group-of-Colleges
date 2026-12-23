@@ -24,7 +24,7 @@ export default function SectionHeading({
   const Heading = as;
 
   return (
-    <div className={`flex flex-col gap-4 ${alignClasses}`}>
+    <div data-reveal className={`flex flex-col gap-4 ${alignClasses}`}>
       {showMark && <Logo size={40} />}
       {eyebrow && (
         <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent md:text-sm">

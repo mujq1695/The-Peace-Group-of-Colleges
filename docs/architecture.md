@@ -34,10 +34,11 @@ src/
     sitemap.ts                   MetadataRoute.Sitemap — static routes + campuses + news, from data/* (no DB query)
     robots.ts                    MetadataRoute.Robots — allow all, disallow /api/, points to sitemap.xml
   components/
-    layout/        Header, TopBar, DesktopNav (mega-menu), MobileNav, Footer, FacebookFeed (Page Plugin iframe, used in Footer), SearchOverlay (client, Ctrl/Cmd+K)
-    ui/             Button (supports `external` for off-site CTAs), SectionHeading, Container, Logo (crest), GoldDivider, PlaceholderImage, WhatsAppButton
-    sections/       Hero, StatsBar, VideoSection, WhyChoosePeace, GalleryGrid (client, category filter + mosaic layout), FaqAccordion (client)
-    cards/          CampusCard, AchievementCard, NewsCard, AlumniCard, LeaderCard
+    layout/        Header, TopBar, DesktopNav (mega-menu), MobileNav, Footer, FacebookFeed (Page Plugin iframe, used in Footer), SearchOverlay (client, Ctrl/Cmd+K), AnnouncementTicker (client, under the header), NoticePopup (client, <dialog> once per visitor)
+    ui/             Button (supports `external` for off-site CTAs; `buttonClasses()` for plain elements), SectionHeading, PageHero (inner-page title + fading photo), Container, Logo (crest), GoldDivider, PlaceholderImage, WhatsAppButton
+    motion/         RevealOnScroll (one observer in SiteShell for every `data-reveal` element), CountUp (stats figures)
+    sections/       Hero, StatsBar, VideoSection, WhyChoosePeace, GalleryGrid (client, category filter + mosaic layout), FaqAccordion (client), CoCurricularGrid (client, /achievements filters), WallOfFame (achievement highlights band, /achievements), AchievementsShowcase (client, home tabs that slide)
+    cards/          CampusCard, AchievementCard (board results), CoCurricularCard (photo card), NewsCard, AlumniCard, LeaderCard
     forms/          ContactForm
     apply/          ApplicationForm (client; loaded via ApplicationFormLoader), StepFields, StepProgress, fields, ApplicationReview, ApplicationSuccess
     portal/         Staff portal forms, nav and badges
@@ -75,6 +76,10 @@ public/
 - `NewsItem`: slug, title, date, excerpt, body[] (paragraphs), category
 - `Achievement`: label, title, subtitle, marks, percentage, tagline, icon
 - `PolicyPoint` / `ProcessStep` / `CoCurricularActivity`: see `studentAffairs.ts` — same pattern, typed arrays, no inline content in pages
+- `AchievementHighlight` (`data/achievementHighlights.ts`): the four Wall of Fame figures, each counted from `achievements` / `coCurricularAchievements`.
+- `CoCurricularAchievement` (`data/coCurricular.ts`): id, title, category (Sports / Competitions & Olympiads / Debates & Speech / Events & Festivals), level?, year?, result?, campus?, summary, photo (HeroPhoto), featured? (first three in the home page "Beyond the Classroom" tab). Only facts the school has stated; leave optional fields out rather than guess.
+- `HeroPhoto` (`data/pageHeroes.ts`): {src, alt, position?} per inner page. Cropped copies of gallery photos live in `public/heroes/`.
+- `Announcement[]` and `Notice` (`data/announcements.ts`): ticker messages {text, href?}; the popup {id, active, title, body, image?, action?}. Change `id` whenever the notice changes so people who closed the old one see it. No dates yet (no `new Date()` during render); start/end dates come with the portal content editor.
 
 Each is a plain TS object array in `src/data/`. Swapping to a CMS later means replacing the fetch inside these modules — page components stay unchanged (always import from `data/`, never inline arrays in pages).
 

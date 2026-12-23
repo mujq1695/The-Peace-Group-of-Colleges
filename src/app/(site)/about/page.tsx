@@ -4,6 +4,8 @@ import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GoldDivider from "@/components/ui/GoldDivider";
 import LeaderCard from "@/components/cards/LeaderCard";
+import PageHero from "@/components/ui/PageHero";
+import { pageHeroes } from "@/data/pageHeroes";
 import { leadership } from "@/data/leadership";
 
 export const metadata: Metadata = {
@@ -15,17 +17,12 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="flex flex-col">
-      <section className="bg-background py-16 md:py-20">
-        <Container>
-          <SectionHeading
-            as="h1"
-            eyebrow="Our Story"
-            title="About The PEACE Group"
-            description="Founded in 2001 in Nowshera, growing into a leading educational network across Khyber Pakhtunkhwa."
-            align="left"
-          />
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="Our Story"
+        title="About The PEACE Group"
+        description="Founded in 2001 in Nowshera, growing into a leading educational network across Khyber Pakhtunkhwa."
+        photo={pageHeroes.about}
+      />
 
       <section className="bg-white py-16 md:py-20">
         <Container className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
@@ -144,7 +141,7 @@ export default function AboutPage() {
             title="The PEACE Group Executives"
             description="The leaders guiding our campuses and the quality of education across the network."
           />
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-8 sm:grid-cols-2">
             {leadership.map((leader) => (
               <LeaderCard key={leader.name} leader={leader} />
             ))}

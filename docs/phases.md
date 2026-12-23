@@ -136,6 +136,16 @@ Reference: user-supplied screenshot of a Sunshine International School site (sav
 - [x] Responsive fixes: top bar, header (menu button below 1280px), hero contrast, footer, academics and alumni.
 - [x] Neon database created and connected; first migration applied.
 
+## Photos, motion, announcements (2026-12-23)
+- [x] Inner pages open with `PageHero` (title + photo fading into the background) instead of a plain heading: About, Academics, Admissions, Fee Structure, Student Affairs, Achievements, Alumni, Contact, Campuses, News, Gallery, FAQ. Stand-in photos from the gallery in `data/pageHeroes.ts`.
+- [x] Fade-up on scroll, counting stats, slow zoom on hero photos; all off for reduced motion.
+- [x] Announcement bar under the header and a notice popup, both from `data/announcements.ts` (move to the portal with the CMS).
+- [ ] Replace stand-in photos with the new HD photos (shot list with file names in [website-improvement-plan.md](website-improvement-plan.md) section 4).
+- [x] Leadership shows only the Chairman and CEO (campus Chief Executive removed everywhere, 2026-12-23).
+- [x] Achievements: "Board Results" and "Beyond the Classroom" (sports, olympiads, speech, festivals) with filters on /achievements; a navy "Wall of Fame" band of counted highlights at the top of /achievements; home page keeps the two sliding tabs, both the same height, pause on hover (2026-12-24). 8 real co-curricular wins from gallery captions.
+- [ ] More co-curricular wins from the school, with year, result and campus for each (fields in `data/coCurricular.ts`).
+- [ ] Cut-out student hero with floating cards (`public/example/studentaffair.png`): needs transparent PNG cut-outs first.
+
 ## Staff portal, first version (2026-12-20)
 - [x] Sign-in, applications per campus, status changes with family emails, history, staff accounts, password links.
 - [x] Migrations 002 and 003 applied, first super admin created, live on Vercel.

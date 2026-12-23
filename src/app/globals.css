@@ -140,3 +140,69 @@ select:focus-visible,
   .logo-loader-ring, .logo-loader-badge { animation: none; }
   .logo-loader-ring { opacity: 0.12; transform: scale(1.2); }
 }
+
+/* Soft photo edge (components/ui/PageHero.tsx): the photo fades into the page background,
+   downwards on phones and to the left beside the title on larger screens. */
+.photo-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+@media (min-width: 768px) {
+  .photo-fade {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 38%);
+    mask-image: linear-gradient(to right, transparent, #000 38%);
+  }
+}
+
+/* Slow zoom-out on hero photos, once, when the page opens. */
+.hero-zoom {
+  animation: hero-zoom 14s ease-out both;
+}
+@keyframes hero-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+
+/* Fade up into view on scroll (components/motion/RevealOnScroll.tsx switches this on). */
+[data-reveal] {
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+html[data-reveal-ready] [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* Announcement bar (components/layout/AnnouncementTicker.tsx). The track holds two copies and
+   moves by half its width, so the loop has no visible seam. */
+.ticker-track {
+  animation: ticker-scroll 36s linear infinite;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track,
+.ticker-track.is-paused {
+  animation-play-state: paused;
+}
+@keyframes ticker-scroll {
+  to { transform: translateX(-50%); }
+}
+
+/* No page scrolling behind an open notice. */
+html:has(dialog.notice-dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-zoom { animation: none; }
+  .ticker { overflow-x: auto; scrollbar-width: none; }
+  .ticker-track { animation: none; }
+  .ticker-copy { display: none; }
+}
+
+/* Home achievements tabs (components/sections/AchievementsShowcase.tsx): fills while waiting. */
+.showcase-progress {
+  animation: showcase-progress linear both;
+}
+@keyframes showcase-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

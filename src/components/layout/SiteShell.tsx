@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import Footer from "@/components/layout/Footer";
+import AnnouncementTicker from "@/components/layout/AnnouncementTicker";
 import Header from "@/components/layout/Header";
+import NoticePopup from "@/components/layout/NoticePopup";
+import RevealOnScroll from "@/components/motion/RevealOnScroll";
 import JsonLd from "@/components/seo/JsonLd";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import { SITE_NAME, SITE_URL, SOCIAL_PROFILES } from "@/lib/site";
@@ -37,11 +40,14 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
       <Header />
+      <AnnouncementTicker />
       <main id="main-content" className="flex-1">
         {children}
       </main>
       <Footer />
       <WhatsAppButton />
+      <NoticePopup />
+      <RevealOnScroll />
     </>
   );
 }

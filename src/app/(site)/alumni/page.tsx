@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
 import GoldDivider from "@/components/ui/GoldDivider";
 import Button from "@/components/ui/Button";
 import AlumniCard from "@/components/cards/AlumniCard";
+import PageHero from "@/components/ui/PageHero";
+import { pageHeroes } from "@/data/pageHeroes";
 import { alumni } from "@/data/alumni";
 
 export const metadata: Metadata = {
@@ -16,17 +17,12 @@ export const metadata: Metadata = {
 export default function AlumniPage() {
   return (
     <div className="flex flex-col">
-      <section className="bg-background py-16 md:py-20">
-        <Container>
-          <SectionHeading
-            as="h1"
-            eyebrow="Stay Connected"
-            title="PEACE Alumni"
-            description="Founded in 2001, our earliest graduating classes are now out in the world — and we'd love to stay in touch."
-            align="left"
-          />
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="Stay Connected"
+        title="PEACE Alumni"
+        description="Founded in 2001, our earliest graduating classes are now out in the world — and we'd love to stay in touch."
+        photo={pageHeroes.alumni}
+      />
 
       {alumni.length > 0 && (
         <section className="bg-background pb-16 md:pb-24">

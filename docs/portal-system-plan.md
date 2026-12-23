@@ -138,6 +138,31 @@ Draft → Submitted → Under Review → Test/Interview Scheduled → Waitlisted
 - **Alumni**: later, an opt-in alumni directory, invitations back for PEACE Festival, possibly a referral/mentorship angle.
 - **Staff/faculty**: existing portal links (Classroom, staff mail) plus, eventually, the admissions portal itself and an internal announcements page.
 
+## Optional (parked 2026-12-23): parent & student area
+
+Not scheduled. The user asked to keep these details on file in case it is needed later. Building it changes scope: `projectrequirement.md` currently says "no student portal", so update that first.
+
+**Decide first: where the data lives today.** If the school uses school management software for fees, attendance and results, pull from it (API or file export) rather than retyping. If it is Excel or paper, campus staff upload an Excel file per month or term in the staff portal (the reverse of the existing Excel export). Double entry by teachers is the main way this would fail.
+
+**How it would work**
+- Accounts: campus staff create a parent account once a child is admitted (next step after the "Accepted" status). One parent account can hold several children (siblings).
+- Sign-in: one-time code or link by email using the existing SMTP setup; SMS codes later if SMS is picked up again.
+- Privacy: a parent sees only their own children; staff stay limited to their own campus, enforced in the queries as in the current portal.
+
+**Features, suggested order (easiest and most useful first)**
+| Feature | Effort | Notes |
+|---|---|---|
+| Notices | Low | Staff post to a campus, class or everyone; parents also emailed. Needs no outside data: best first step. |
+| Fee vouchers | Medium | Monthly voucher (amount, due date, bank details), PDF download, paid/unpaid status. Online payment is a separate, bigger step. |
+| Results / report cards | Medium | Per term, by Excel upload or PDF report cards. |
+| Attendance | Highest | Daily data. Easy only if the school software has it; otherwise needs a daily marking screen for teachers. |
+
+**Questions for the school**
+1. Do they use school management software? Which one, and can it export data?
+2. Which of the four do parents ask about most?
+3. Is there an email address on file for every parent? (Decides sign-in.)
+4. One fee voucher layout for all campuses? Which banks appear on it?
+
 ## Sequencing (per user's plan, 2026-12-17)
 1. Finish current static-site polish (the "minor changes" round).
 2. Commit + push existing work to GitHub (`mujq1695/The-Peace-Group-of-Colleges`).

@@ -9,9 +9,10 @@ import {
   PiSignOut,
 } from "react-icons/pi";
 import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
 import GoldDivider from "@/components/ui/GoldDivider";
 import UniformGuide from "@/components/sections/UniformGuide";
+import PageHero from "@/components/ui/PageHero";
+import { pageHeroes } from "@/data/pageHeroes";
 import {
   coCurricularActivities,
   attendancePolicy,
@@ -65,17 +66,12 @@ export default function StudentAffairsPage() {
 
   return (
     <div className="flex flex-col">
-      <section className="bg-background py-16 md:py-20">
-        <Container>
-          <SectionHeading
-            as="h1"
-            eyebrow="Policies & Campus Life"
-            title="Student Affairs"
-            description="How attendance, results, conduct, and campus life work day-to-day at PEACE — built on the same principle as everything else we do: fairness applied consistently."
-            align="left"
-          />
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="Policies & Campus Life"
+        title="Student Affairs"
+        description="How attendance, results, conduct, and campus life work day-to-day at PEACE — built on the same principle as everything else we do: fairness applied consistently."
+        photo={pageHeroes.studentAffairs}
+      />
 
       <nav
         aria-label="Student Affairs sections"

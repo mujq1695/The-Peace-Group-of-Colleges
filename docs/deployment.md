@@ -1,4 +1,4 @@
-# Deployment — Database, Email, Vercel, SMS
+# Deployment — Database, Email, Vercel, Domain, SMS
 
 ## Database (Neon Postgres)
 Stores applications for "Track My Application" and, later, the staff portal.
@@ -49,10 +49,73 @@ Without `SMTP_USER` and `SMTP_PASS`, `npm run dev` accepts forms but sends nothi
 2. On vercel.com: Add New → Project → import the repository. Next.js is detected; change no build settings.
 3. Add the environment variables above, including `EMAIL_TEST_TO`, then Deploy.
 4. On the `*.vercel.app` address, submit one test application and one contact message.
-5. At launch: remove `EMAIL_TEST_TO` from Production, redeploy, then add `thepeace.edu.pk` under Settings → Domains. At HosterPK change **only** the web records (A / `www`) to what Vercel shows. Leave the MX and TXT records alone, or the school's email stops working. The old site goes offline at that point, so keep a backup.
+5. At launch: follow **Moving thepeace.edu.pk to Vercel** below.
 
 - Plan: Vercel's free Hobby plan is for personal, non-commercial use. A fee-charging school probably counts as commercial and needs Pro; ask Vercel if unsure.
 - Spam: the forms have a hidden trap field and a limit per visitor. If spam still gets through, add a rate-limit rule for `/api/*` in Vercel's Firewall.
+
+## Moving thepeace.edu.pk to Vercel
+
+### What is there today (checked 2026-12-23)
+| Part | Where | Notes |
+|---|---|---|
+| Website | HosterPK, Windows Plesk (IIS / ASP.NET), server `66.165.248.146` | Cannot run this Next.js site. |
+| DNS ("address book") | HosterPK nameservers `ns1/ns2.w1.hosterpk.com` | Deleted if the hosting account is cancelled. |
+| School email | **Google Workspace** (MX `aspmx.l.google.com` + alt1-4) | Not affected by moving the website, as long as the MX records survive. |
+| `admissions.thepeace.edu.pk` | HosterPK | A frame around the old Google Form. Redirect it to `/apply` at the switch. |
+| `mail.`, `webmail.` | HosterPK | Probably Plesk defaults. **Ask the school** whether anyone uses mailboxes in HosterPK's panel before cancelling. |
+| SPF (TXT `v=spf1 ...`) | HosterPK DNS | Lists HosterPK servers but **not Google**, so Gmail-sent form emails may go to spam. Fix in step 1. |
+| DKIM (`google._domainkey`) | none | Add in step 1. |
+| DMARC (`_dmarc`) | `v=DMARC1; p=none` | Report-only. Leave as is for now. |
+| Domain registration | PKNIC (.edu.pk) | Renewed separately from hosting; keep paying it. |
+
+**Needed from the school:** login to the HosterPK control panel; login to the domain at PKNIC (only for step 5); what they pay HosterPK now.
+
+### Order (nothing goes offline until step 4)
+
+**1. Fix email sending (safe to do now, at HosterPK DNS)**
+- Edit the single existing SPF TXT record and add `include:_spf.google.com` before `~all`. Never create a second SPF record: two SPF records break both.
+- DKIM: Google Admin console → Apps → Google Workspace → Gmail → Authenticate email → Generate new record (2048-bit). Add the TXT record it shows (`google._domainkey`) at HosterPK, wait an hour, then click Start authentication.
+- Check with an SPF/DKIM checker (e.g. MXToolbox). SPF allows at most 10 lookups; if the checker says "too many lookups", drop the HosterPK entries after step 6.
+
+**2. Prepare (a day before the switch)**
+- Write down or screenshot **every** DNS record at HosterPK (A, CNAME, MX, TXT, SRV), with values.
+- Lower the TTL of the main domain and `www` records to 300 seconds, so the switch takes minutes, not hours.
+- Back up the old site from Plesk (Backup Manager, or download the files) in case anything needs recovering.
+- In Vercel production: `EMAIL_TEST_TO` removed, real `SMTP_USER` / `SMTP_PASS` set, redeployed, one test application received by the real campus inbox.
+
+**3. Add the domains in Vercel**
+- Project → Settings → Domains → add `thepeace.edu.pk`, `www.thepeace.edu.pk` and `admissions.thepeace.edu.pk`.
+- Vercel shows the exact records to create (an A record for the main domain, a CNAME for `www` and `admissions`). Use **those values**, not values copied from older guides.
+- Set `www` to redirect to `thepeace.edu.pk`.
+- `admissions.thepeace.edu.pk` → `https://thepeace.edu.pk/apply`: add a host-based redirect in `next.config.ts` (`redirects()` with `has: [{ type: "host", value: "admissions.thepeace.edu.pk" }]`) in the same release as the switch.
+
+**4. Switch (at HosterPK DNS)**
+- Change **only** the main domain A record, `www` and `admissions` to Vercel's values.
+- Do **not** touch MX, the TXT records (SPF, DKIM, DMARC, `google-site-verification`) or anything else.
+- Within minutes to an hour Vercel shows the domains as valid and issues HTTPS certificates itself.
+- Check: home page, `/apply` (send one test), `/track`, `/portal/login`, the old `admissions.` link, and send an email **to** an @thepeace.edu.pk address from an outside account to confirm mail still arrives.
+- Keep HosterPK hosting paid for about one month as a fallback.
+
+**5. Move DNS off HosterPK (before cancelling)**
+- Create a free Cloudflare account → Add site → `thepeace.edu.pk`. Cloudflare imports existing records; compare them line by line with the step 2 list and add anything missing (especially all MX and TXT records).
+- For the Vercel records, set the cloud icon to **DNS only (grey)**: Vercel advises against putting Cloudflare's proxy in front of it.
+- At PKNIC, change the nameservers to the two Cloudflare shows. Changes can take up to 24-48 hours; both old and new answer correctly meanwhile because the records match.
+- Check again: website loads, incoming and outgoing email works.
+
+**6. Cancel HosterPK hosting**
+- Only after step 5 is confirmed and the school has said no one uses HosterPK mailboxes.
+- Then tidy SPF: remove the HosterPK, mailchannels and other old entries, leaving `v=spf1 include:_spf.google.com ~all` (plus any other service that really sends mail as @thepeace.edu.pk).
+
+### Costs after the move
+| Item | Cost |
+|---|---|
+| Domain renewal at PKNIC | Unchanged |
+| HosterPK hosting | Stops after step 6 (about one month of overlap) |
+| Vercel Pro | About $20 per member per month; check vercel.com/pricing |
+| Neon, Cloudflare DNS, image storage | Free to start; paid only if usage grows |
+
+The site address is already set to `https://thepeace.edu.pk` in `src/lib/site.ts` (used by the sitemap, robots file and email links), so no code change is needed for the address itself.
 
 ## SMS (not built yet)
 There is no truly free SMS service that reaches Pakistani numbers. Options:

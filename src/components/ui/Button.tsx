@@ -43,8 +43,13 @@ const DISABLED_CLASSES =
 const BASE_CLASSES =
   "inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-sm md:text-base font-semibold tracking-wide transition-colors duration-200";
 
+/** The same look for a plain element that cannot use Button (e.g. one that needs its own onClick). */
+export function buttonClasses(variant: ButtonVariant = "primary") {
+  return `${BASE_CLASSES} ${VARIANT_CLASSES[variant]}`;
+}
+
 export default function Button({ children, variant = "primary", className = "", ...props }: ButtonProps) {
-  const classes = `${BASE_CLASSES} ${VARIANT_CLASSES[variant]} ${className}`;
+  const classes = `${buttonClasses(variant)} ${className}`;
 
   if ("href" in props && props.href) {
     if (props.external) {

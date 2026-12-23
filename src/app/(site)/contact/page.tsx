@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
 import GoldDivider from "@/components/ui/GoldDivider";
 import ContactForm from "@/components/forms/ContactForm";
 import CampusContactPanel from "@/components/contact/CampusContactPanel";
+import PageHero from "@/components/ui/PageHero";
+import { pageHeroes } from "@/data/pageHeroes";
 import { campuses } from "@/data/campuses";
 
 export const metadata: Metadata = {
@@ -14,17 +15,12 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="flex flex-col">
-      <section className="bg-background py-16 md:py-20">
-        <Container>
-          <SectionHeading
-            as="h1"
-            eyebrow="Get in Touch"
-            title="Contact Us"
-            description="Reach our head office or any campus directly — we're happy to help."
-            align="left"
-          />
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="Get in Touch"
+        title="Contact Us"
+        description="Reach our head office or any campus directly — we're happy to help."
+        photo={pageHeroes.contact}
+      />
 
       <section className="bg-white py-16 md:py-24">
         <Container className="grid grid-cols-1 gap-12 lg:grid-cols-2">

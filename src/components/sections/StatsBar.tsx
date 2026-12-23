@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { PiBuildingsFill, PiCalendarBlankFill, PiTrophyFill, PiUsersThreeFill } from "react-icons/pi";
+import CountUp from "@/components/motion/CountUp";
 import Container from "@/components/ui/Container";
 
 const STATS = [
@@ -19,7 +20,9 @@ export default function StatsBar() {
         {STATS.map(({ icon: Icon, value, label }) => (
           <div key={label} className="flex flex-col items-center gap-2 px-4 py-10 text-center">
             <Icon size={26} className="text-accent" aria-hidden="true" />
-            <span className="font-heading text-2xl font-bold text-white md:text-3xl">{value}</span>
+            <span className="font-heading text-2xl font-bold text-white md:text-3xl">
+              <CountUp value={value} />
+            </span>
             <span className="text-xs uppercase tracking-[0.15em] text-white/70 md:text-sm">
               {label}
             </span>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
+import PageHero from "@/components/ui/PageHero";
+import { pageHeroes } from "@/data/pageHeroes";
 import GoldDivider from "@/components/ui/GoldDivider";
 
 export const metadata: Metadata = {
@@ -39,17 +41,12 @@ const PILLARS = [
 export default function AcademicsPage() {
   return (
     <div className="flex flex-col">
-      <section className="bg-background py-16 md:py-20">
-        <Container>
-          <SectionHeading
-            as="h1"
-            eyebrow="Our Curriculum"
-            title="Academics at PEACE"
-            description="A single academic standard, from Montessori to F.Sc, applied consistently across every campus."
-            align="left"
-          />
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="Our Curriculum"
+        title="Academics at PEACE"
+        description="A single academic standard, from Montessori to F.Sc, applied consistently across every campus."
+        photo={pageHeroes.academics}
+      />
 
       <section className="bg-white py-16 md:py-24">
         <Container className="flex flex-col gap-10">

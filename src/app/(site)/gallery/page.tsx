@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
+import PageHero from "@/components/ui/PageHero";
+import { pageHeroes } from "@/data/pageHeroes";
 import GalleryGrid from "@/components/sections/GalleryGrid";
 
 export const metadata: Metadata = {
@@ -11,17 +12,18 @@ export const metadata: Metadata = {
 
 export default function GalleryPage() {
   return (
-    <div className="bg-background py-16 md:py-24">
-      <Container className="flex flex-col gap-10">
-        <SectionHeading
-          as="h1"
-          eyebrow="Campus Life"
-          title="Gallery"
-          description="Sports, competitions, campus celebrations, and everything in between — browse by category below."
-          align="left"
-        />
-        <GalleryGrid />
-      </Container>
+    <div className="flex flex-col">
+      <PageHero
+        eyebrow="Campus Life"
+        title="Gallery"
+        description="Sports, competitions, campus celebrations, and everything in between — browse by category below."
+        photo={pageHeroes.gallery}
+      />
+      <section className="bg-background pb-16 md:pb-24">
+        <Container className="flex flex-col gap-10">
+          <GalleryGrid />
+        </Container>
+      </section>
     </div>
   );
 }

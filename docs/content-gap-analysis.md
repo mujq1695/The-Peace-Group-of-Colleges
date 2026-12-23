@@ -28,7 +28,7 @@ Real site has a categorized gallery (National Contest, School Events, College Ev
 Both exist (hosted externally on Blogger and Google Sites). We have neither a link to them nor an equivalent. At minimum these should be linked from Footer/News; at best, worth asking whether to fold them into our own `/news` instead of maintaining three disconnected channels.
 
 ### A4. CEO message — we only built the Chairman's
-Real site features both: Chairman (Mr. Sana Ullah Khan) **and** CEO (Mr. Ahmad Tashfeen Khan), plus an Abbottabad-specific Chief Executive (Mr. Maaz Ali Khattak). Our About page only has the Chairman.
+Real site features both: Chairman (Mr. Sana Ullah Khan) **and** CEO (Mr. Ahmad Tashfeen Khan), plus an Abbottabad-specific Chief Executive (Mr. Maaz Ali Khattak). Our About page only has the Chairman. **Decision 2026-12-23: the site shows only the Chairman and CEO; the campus Chief Executive is not listed anywhere.**
 
 ### A5. Two campuses we may be missing entirely
 The Chairman's message describes an expansion timeline — Nowshera (2001) → Abbottabad (2012) → Mansehra (2014) → Haripur/Mardan (2015) → Charsadda/Swabi (2016) → **Peshawar (2018)** → Swat (2019) → **Oghi (2020)**. Peshawar and Oghi aren't in the main Campuses dropdown (which lists the same 8 we built), so they may be closed, merged, or just inconsistently listed on their own site — **worth confirming with you** before I add or omit them.

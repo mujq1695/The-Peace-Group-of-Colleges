@@ -5,7 +5,7 @@ import { achievements } from "@/data/achievements";
 
 const PAGE_ENTRIES: SearchEntry[] = [
   { title: "About Us", description: "Our vision, Chairman's and CEO's messages", href: "/about", group: "Pages" },
-  { title: "Leadership", description: "Chairman, CEO, and Chief Executive", href: "/about#leadership", group: "Pages" },
+  { title: "Leadership", description: "Chairman and CEO", href: "/about#leadership", group: "Pages" },
   { title: "Academics", description: "Montessori to F.Sc curriculum and teaching model", href: "/academics", group: "Pages" },
   { title: "Admissions", description: "Process, requirements, and how to apply", href: "/admissions", group: "Pages" },
   { title: "Apply Online", description: "Admission application form for every campus", href: "/apply", group: "Pages" },

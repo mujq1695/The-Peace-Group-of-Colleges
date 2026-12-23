@@ -7,6 +7,7 @@ import {
   PiGraduationCapFill,
   PiShieldCheckFill,
 } from "react-icons/pi";
+import CountUp from "@/components/motion/CountUp";
 import Container from "@/components/ui/Container";
 import GoldDivider from "@/components/ui/GoldDivider";
 import Button from "@/components/ui/Button";
@@ -58,7 +59,9 @@ export default function WelcomeIntro() {
                   <Icon size={22} className="text-accent" aria-hidden="true" />
                 </span>
                 <div className="flex flex-col">
-                  <span className="font-heading text-base font-bold text-navy">{value}</span>
+                  <span className="font-heading text-base font-bold text-navy">
+                    <CountUp value={value} />
+                  </span>
                   <span className="text-[11px] leading-tight text-text-secondary">{label}</span>
                 </div>
               </div>

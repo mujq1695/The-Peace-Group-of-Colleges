@@ -1,6 +1,7 @@
 import type { Leader } from "@/lib/types";
 
-// "The PEACE Group Executives" from thepeace.edu.pk. Photos live in public/leadership/.
+// "The PEACE Group Executives" from thepeace.edu.pk. Only the Chairman and CEO appear on the site
+// (decided 2026-12-23). Photos live in public/leadership/.
 export const leadership: Leader[] = [
   {
     name: "Mr. Sana Ullah Khan",
@@ -13,11 +14,5 @@ export const leadership: Leader[] = [
     role: "CEO",
     organization: "The PEACE Group",
     photo: "/leadership/ahmad-tashfeen-khan.jpg",
-  },
-  {
-    name: "Mr. Maaz Ali Khattak",
-    role: "Chief Executive",
-    organization: "Abbottabad Campus",
-    photo: "/leadership/maaz-ali-khattak.jpg",
   },
 ];

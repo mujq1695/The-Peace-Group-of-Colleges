@@ -8,16 +8,21 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import CampusCard from "@/components/cards/CampusCard";
-import AchievementCard from "@/components/cards/AchievementCard";
 import NewsCard from "@/components/cards/NewsCard";
 import { campuses } from "@/data/campuses";
+import AchievementCard from "@/components/cards/AchievementCard";
+import CoCurricularCard from "@/components/cards/CoCurricularCard";
+import AchievementsShowcase from "@/components/sections/AchievementsShowcase";
 import { achievements } from "@/data/achievements";
+import { coCurricularAchievements } from "@/data/coCurricular";
 import { news } from "@/data/news";
 
 export default function Home() {
   const featuredCampuses = campuses.slice(0, 4);
-  const featuredAchievements = achievements.slice(0, 3);
   const latestNews = news.slice(0, 3);
+
+  const featuredAchievements = achievements.slice(0, 3);
+  const featuredCoCurricular = coCurricularAchievements.filter((item) => item.featured).slice(0, 3);
 
   return (
     <>
@@ -31,7 +36,7 @@ export default function Home() {
             title="Our Campuses"
             description="11 campuses across Khyber Pakhtunkhwa, each delivering the same disciplined, intensive academic model."
           />
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div data-reveal className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {featuredCampuses.map((campus) => (
               <CampusCard key={campus.slug} campus={campus} />
             ))}
@@ -50,12 +55,35 @@ export default function Home() {
             showMark
             eyebrow="Celebrating Excellence"
             title="Our Achievements"
-            description="Inspiring futures through consistent, top-tier board results across our network."
+            description="Top board results, and wins in sports, olympiads and speech contests across our network."
           />
-          <div className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-3">
-            {featuredAchievements.map((achievement) => (
-              <AchievementCard key={achievement.studentName} achievement={achievement} />
-            ))}
+          <div data-reveal>
+            <AchievementsShowcase
+              panels={[
+                {
+                  id: "board",
+                  label: "Board Results",
+                  content: (
+                    <div className="grid grid-cols-1 gap-x-6 gap-y-16 md:grid-cols-3">
+                      {featuredAchievements.map((achievement) => (
+                        <AchievementCard key={achievement.studentName} achievement={achievement} />
+                      ))}
+                    </div>
+                  ),
+                },
+                {
+                  id: "beyond",
+                  label: "Beyond the Classroom",
+                  content: (
+                    <div className="grid flex-1 grid-cols-1 grid-rows-3 gap-x-6 gap-y-16 md:grid-cols-3 md:grid-rows-1">
+                      {featuredCoCurricular.map((item) => (
+                        <CoCurricularCard key={item.id} item={item} fill />
+                      ))}
+                    </div>
+                  ),
+                },
+              ]}
+            />
           </div>
           <div className="flex justify-center">
             <Button href="/achievements" variant="secondary">
@@ -76,7 +104,7 @@ export default function Home() {
             title="Latest News & Events"
             description="Moments that define life across the PEACE network."
           />
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div data-reveal className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {latestNews.map((item) => (
               <NewsCard key={item.slug} item={item} />
             ))}

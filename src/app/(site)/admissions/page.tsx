@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
 import GoldDivider from "@/components/ui/GoldDivider";
+import PageHero from "@/components/ui/PageHero";
+import { pageHeroes } from "@/data/pageHeroes";
 import Button from "@/components/ui/Button";
 
 export const metadata: Metadata = {
@@ -37,17 +38,12 @@ const STEPS = [
 export default function AdmissionsPage() {
   return (
     <div className="flex flex-col">
-      <section className="bg-background py-16 md:py-20">
-        <Container>
-          <SectionHeading
-            as="h1"
-            eyebrow="Session 2026-2027"
-            title="Admissions"
-            description="Enrolling students from Montessori through Intermediate (Pre-Medical, Pre-Engineering, and I.C.S) across all 11 PEACE campuses."
-            align="left"
-          />
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="Session 2026-2027"
+        title="Admissions"
+        description="Enrolling students from Montessori through Intermediate (Pre-Medical, Pre-Engineering, and I.C.S) across all 11 PEACE campuses."
+        photo={pageHeroes.admissions}
+      />
 
       <section className="bg-white py-16 md:py-24">
         <Container className="flex flex-col gap-12">

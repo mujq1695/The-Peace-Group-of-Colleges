@@ -25,7 +25,7 @@ export default function Hero() {
         alt="A PEACE Group campus"
         fill
         preload
-        className="object-cover"
+        className="hero-zoom object-cover"
       />
       {/* On small screens the text spans the photo, so the whole photo is darkened behind it. */}
       <div className="absolute inset-0 bg-navy/80 xl:hidden" />

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
+import PageHero from "@/components/ui/PageHero";
+import { pageHeroes } from "@/data/pageHeroes";
 import GoldDivider from "@/components/ui/GoldDivider";
 
 export const metadata: Metadata = {
@@ -47,17 +48,12 @@ const EXTRA_CHARGES = [
 export default function FeeStructurePage() {
   return (
     <div className="flex flex-col">
-      <section className="bg-background py-16 md:py-20">
-        <Container>
-          <SectionHeading
-            as="h1"
-            eyebrow="Admissions"
-            title="Fee Structure"
-            description="Fees are reviewed annually and vary by campus and grade — the policies below apply across the network."
-            align="left"
-          />
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="Admissions"
+        title="Fee Structure"
+        description="Fees are reviewed annually and vary by campus and grade — the policies below apply across the network."
+        photo={pageHeroes.feeStructure}
+      />
 
       <section className="bg-white py-16 md:py-24">
         <Container className="flex flex-col gap-10">
