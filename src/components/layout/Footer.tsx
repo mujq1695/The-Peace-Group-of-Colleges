@@ -31,8 +31,9 @@ const INFO_LINKS = [
 ];
 
 const PORTAL_LINKS = [
-  { label: "Google Classroom", href: "https://classroom.google.com/" },
-  { label: "Staff & Faculty Mail", href: "https://bit.ly/35Uiz4i" },
+  { label: "Google Classroom", href: "https://classroom.google.com/", external: true },
+  { label: "Staff & Faculty Mail", href: "https://bit.ly/35Uiz4i", external: true },
+  { label: "Staff Portal", href: "/portal/login", external: false },
 ];
 
 const [FACEBOOK_URL, INSTAGRAM_URL, YOUTUBE_URL] = SOCIAL_PROFILES;
@@ -151,15 +152,21 @@ export default function Footer() {
           <ul className="flex flex-col gap-2 text-sm">
             {PORTAL_LINKS.map((link) => (
               <li key={link.href}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-white/70 hover:text-white transition-colors"
-                >
-                  {link.label}
-                  <ExternalIcon />
-                </a>
+                {link.external ? (
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 text-white/70 hover:text-white transition-colors"
+                  >
+                    {link.label}
+                    <ExternalIcon />
+                  </a>
+                ) : (
+                  <Link href={link.href} className="text-white/70 hover:text-white transition-colors">
+                    {link.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

@@ -13,7 +13,6 @@ const SOCIAL_LINKS = [
 
 const QUICK_LINKS = [
   { label: "Track Application", href: "/track", external: false },
-  { label: "Student Portal", href: "https://classroom.google.com/", external: true },
   { label: "Alumni", href: "/alumni", external: false },
 ];
 
